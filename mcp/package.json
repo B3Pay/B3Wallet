@@ -1,0 +1,35 @@
+{
+  "name": "b3wallet-mcp",
+  "private": true,
+  "type": "module",
+  "description": "An MCP server that lets an AI agent read a wallet and propose transfers, which wait for an owner",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "prepare": "meant gen ../candid/wallet.did ../ui/candid/icrc1.did -o src/generated",
+    "start": "node src/main.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@ic-reactor/core": "4.2.0",
+    "@icp-sdk/core": "6.1.1",
+    "@meantjs/cli": "0.5.1",
+    "@meantjs/consent": "0.8.0",
+    "@meantjs/format": "0.8.0",
+    "@meantjs/schema": "0.6.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@noble/curves": "2.4.0",
+    "@types/node": "22.20.5",
+    "eslint": "10.13.0",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0"
+  }
+}

@@ -1,0 +1,1 @@
+import{b as l,g as i}from"./chunk-5DTXTQYN.js";var a=l(void 0);function p(){return i(a)}function d(e,t){let{protocol:r,port:n}=window.location,o=e.local?`${r}//${e.wallet}.localhost${n?`:${n}`:""}`:`https://${e.wallet}.icp0.io`;return t===void 0?`${o}/`:`${o}/#${t}`}export{a,p as b,d as c};

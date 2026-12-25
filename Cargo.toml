@@ -1,20 +1,74 @@
 [workspace]
-resolver = "2"
+resolver = "3"
 members = [
-    "backend/b3system",
-    "backend/b3wallet",
-    "backend/b3wallet_basic",
-    "backend/b3wallet_global",
-    "backend/lib/b3system_lib",
-    "backend/lib/b3wallet_lib",
-    "backend/lib/operations",
+  "canisters/controller",
+  "canisters/factory",
+  "canisters/release_channel",
+  "canisters/wallet",
+  "crates/guard",
+  "crates/recovery",
+  "crates/release",
+  "tests/caller",
+  "tests/evm_rpc_mock",
+  "tests/integration",
+  "tools/recovery-tool",
+  "tools/release-tool",
 ]
 
+[workspace.package]
+edition = "2024"
+publish = false
+
+# Every direct dependency is pinned exactly; Cargo.lock pins the rest.
 [workspace.dependencies]
-serde = "1"
-candid = "0.10"
-ic-cdk = "0.13"
-async-trait = "0.1"
-enum_dispatch = "0.3"
-ciborium = "0.2"
-b3_utils = { path = "backend/lib/b3_utils" }
+# Bitcoin addresses, transactions and their signature hashes. No default
+# features: no randomness and no global signing context.
+bitcoin = { version = "=0.32.102", default-features = false, features = ["std"] }
+candid = "=0.10.38"
+candid_parser = "=0.4.1"
+# The wallet only verifies: no precomputed tables, no randomness.
+ed25519-dalek = { version = "=2.2.0", default-features = false }
+# Certified pages (decision 0001); response verification in tests only.
+ic-asset-certification = "=4.0.0"
+ic-cdk = "=0.20.3"
+# The Bitcoin canister's interface types and what each of its methods costs.
+ic-cdk-bitcoin-canister = "=0.2.0"
+ic-http-certification = "=4.0.0"
+ic-response-verification = "=4.0.0"
+ic-stable-structures = "=0.7.2"
+# The guard's float math (exp, erf, sqrt), the same bits in the Wasm as natively.
+libm = "=0.2.16"
+# ICRC-1 accounts, their text form, and the ledger's transfer types.
+icrc-ledger-types = "=0.2.0"
+pocket-ic = "=16.1.0"
+# Property tests only; no fork or timeout support needed.
+proptest = { version = "=1.11.0", default-features = false, features = ["std"] }
+# The guard's request rule and keyword list; already under candid_parser.
+regex = "=1.13.1"
+# The curve under `bitcoin`, named to build it with small precomputed tables
+# (the default ones add about 1 MB of gzipped Wasm) and with recovery, which
+# gives an EVM signature the parity of its curve point.
+secp256k1 = { version = "=0.29.1", default-features = false, features = ["lowmemory", "recovery"] }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_bytes = "=0.11.19"
+# The EVM RPC mock reads the JSON-RPC requests the wallet sends (tests only),
+# and the recovery tool reads icp-cli's JSON; already under candid_parser.
+serde_json = "=1.0.154"
+# Chunk and manifest hashes; already under ed25519-dalek.
+sha2 = { version = "=0.10.9", default-features = false }
+# Keccak-256 of EVM addresses and transactions; already under candid_parser.
+tiny-keccak = { version = "=2.0.2", features = ["keccak"] }
+# The guard tokenizer's letter, digit and number classes (Python's str methods).
+unicode-general-category = "=1.1.0"
+# NFKC, for comparing account labels by candid-profile's names rule (decision 0016).
+unicode-normalization = "=0.1.25"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+
+# SHA-256 at "s" takes 127 instructions a byte in the Wasm, and at 3 about 75:
+# the release channel hashes every byte of a release twice in one call.
+[profile.release.package.sha2]
+opt-level = 3

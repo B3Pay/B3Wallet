@@ -1,0 +1,3783 @@
+/*
+ * The wallet's styles: a vault console. The whole wallet is one frame, a
+ * spine of pages, the page, and on a wide screen a rail of what needs you,
+ * so balances, requests and warnings are in view from the first look. The
+ * look is B3Pay's (B3Pay/b3pay-design-system): warm graphite, dark first,
+ * amber only as a signal (the primary action, what needs you, the logo's
+ * node, the page you are on), set as an instrument panel: hairline grids,
+ * large tabular figures, mono labels.
+ *
+ * The CSP allows styles only from this file and fonts only from the wallet's
+ * own origin, so the brand's fonts are named first and fall back to the
+ * system's, and the wordmark is outlined. What differs per wallet (a hue) or
+ * per value (a share, a gauge) is a class here or an SVG attribute, never a
+ * style attribute.
+ */
+
+:root {
+  color-scheme: dark light;
+  --bg: #0b0a09;
+  --bg-2: #100f0d;
+  --pane: #161411;
+  --pane-2: #1e1b17;
+  --pane-3: #27231e;
+  --line: #2a2621;
+  --line-2: #3b362f;
+  --ink: #f4efe6;
+  --ink-2: #b2aa9d;
+  --ink-3: #7d766a;
+  --signal: #f2b45c;
+  --signal-2: #ffc87c;
+  --signal-ink: #1d1405;
+  --signal-soft: rgba(242, 180, 92, 0.11);
+  --signal-line: rgba(242, 180, 92, 0.42);
+  --accent: #f2b45c;
+  --ok: #86d19f;
+  --ok-soft: rgba(134, 209, 159, 0.12);
+  --danger: #ff7b6b;
+  --danger-soft: rgba(255, 123, 107, 0.12);
+  --grid: rgba(244, 239, 230, 0.045);
+  --glow: rgba(242, 180, 92, 0.13);
+  --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+  --scrim: rgba(11, 10, 9, 0.84);
+  --mark-light: 22%;
+  --mark-tint: 26%;
+  --sans:
+    "Schibsted Grotesk", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono:
+    "Martian Mono", ui-monospace, "SF Mono", "SFMono-Regular", "JetBrains Mono", Menlo, Consolas,
+    monospace;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --spine: 248px;
+  --rail: 368px;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f1eee8;
+    --bg-2: #e9e5dd;
+    --pane: #fcfbf8;
+    --pane-2: #f4f1eb;
+    --pane-3: #ebe6de;
+    --line: #dbd4c9;
+    --line-2: #c6bdaf;
+    --ink: #15120f;
+    --ink-2: #575046;
+    --ink-3: #8a8275;
+    --signal: #a35f00;
+    --signal-2: #8a5000;
+    --signal-ink: #ffffff;
+    --signal-soft: rgba(232, 163, 61, 0.16);
+    --signal-line: rgba(163, 95, 0, 0.45);
+    --accent: #e8a33d;
+    --ok: #2e7d4f;
+    --ok-soft: rgba(46, 125, 79, 0.12);
+    --danger: #b3261e;
+    --danger-soft: rgba(179, 38, 30, 0.09);
+    --grid: rgba(21, 18, 15, 0.055);
+    --glow: rgba(232, 163, 61, 0.2);
+    --shadow: 0 18px 40px -26px rgba(21, 18, 15, 0.35);
+    --scrim: rgba(241, 238, 232, 0.88);
+    --mark-light: 84%;
+    --mark-tint: 40%;
+  }
+}
+
+/* The hues of `mark.ts`, 15 degrees apart: a wallet's own colour, kept quiet. */
+.hue-0 {
+  --hue: 0;
+}
+.hue-1 {
+  --hue: 15;
+}
+.hue-2 {
+  --hue: 30;
+}
+.hue-3 {
+  --hue: 45;
+}
+.hue-4 {
+  --hue: 60;
+}
+.hue-5 {
+  --hue: 75;
+}
+.hue-6 {
+  --hue: 90;
+}
+.hue-7 {
+  --hue: 105;
+}
+.hue-8 {
+  --hue: 120;
+}
+.hue-9 {
+  --hue: 135;
+}
+.hue-10 {
+  --hue: 150;
+}
+.hue-11 {
+  --hue: 165;
+}
+.hue-12 {
+  --hue: 180;
+}
+.hue-13 {
+  --hue: 195;
+}
+.hue-14 {
+  --hue: 210;
+}
+.hue-15 {
+  --hue: 225;
+}
+.hue-16 {
+  --hue: 240;
+}
+.hue-17 {
+  --hue: 255;
+}
+.hue-18 {
+  --hue: 270;
+}
+.hue-19 {
+  --hue: 285;
+}
+.hue-20 {
+  --hue: 300;
+}
+.hue-21 {
+  --hue: 315;
+}
+.hue-22 {
+  --hue: 330;
+}
+.hue-23 {
+  --hue: 345;
+}
+
+/* ---- Base ---------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 30px;
+  line-height: 34px;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.005em;
+}
+
+h3 {
+  font-size: 15px;
+  line-height: 22px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+a {
+  color: var(--signal);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--signal-2);
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 20px;
+}
+
+::selection {
+  background: var(--signal-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.quiet {
+  color: var(--ink-2);
+}
+
+.small {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.error {
+  color: var(--danger);
+}
+
+.principal {
+  overflow-wrap: anywhere;
+}
+
+/* The console's labels: mono, upper case, spaced. Used for labels only, never for prose. */
+.eyebrow,
+.rules thead th,
+.instrument-label,
+.holding-label strong,
+.ticket-kind,
+.pill,
+.split-legend,
+.spine-note,
+.new-mark {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--ink-3);
+}
+
+.field-label,
+.chip,
+.count {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+/* ---- The logo and its motion ----------------------------------------------------- */
+
+.logo-ink {
+  fill: var(--ink);
+}
+
+.logo-node {
+  fill: var(--accent);
+}
+
+.lockup {
+  display: block;
+  width: auto;
+  height: 19px;
+}
+
+.b3-mark {
+  display: block;
+  flex: none;
+}
+
+.loader {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+/* The design system's `wallet` loader: the node breathes while the wallet works. */
+.loader .logo-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wallet-breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes wallet-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+/* Its `wallet-waiting`: the stem blinks while the wallet waits for you. */
+.loader.waiting .logo-node {
+  animation: none;
+}
+
+.loader.waiting .logo-ink:first-child {
+  animation: wallet-waiting 1.1s steps(1, end) infinite;
+}
+
+@keyframes wallet-waiting {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0.12;
+  }
+}
+
+/* ---- The frame: spine, stage, rail ----------------------------------------------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--spine) minmax(0, 1fr) var(--rail);
+  grid-template-areas: "spine stage rail";
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.shell.no-rail {
+  grid-template-columns: var(--spine) minmax(0, 1fr);
+  grid-template-areas: "spine stage";
+}
+
+/* The spine: the brand, the pages, and who is signed in at its foot. */
+.spine {
+  grid-area: spine;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding: 22px 14px 16px;
+  border-right: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
+.brand {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  margin: 0 0 26px;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav a:hover {
+  background: var(--pane);
+  color: var(--ink);
+}
+
+/* The page you are on: raised, with the signal's edge. */
+.nav a[aria-current="page"] {
+  background: var(--pane-2);
+  color: var(--ink);
+}
+
+.nav a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--signal);
+}
+
+.nav a[aria-current="page"] .icon {
+  color: var(--signal);
+}
+
+/* The wallet's own pages, apart from the ones you use every day. */
+.nav-group {
+  margin: 20px 12px 6px;
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.nav-slot {
+  display: flex;
+  margin-left: auto;
+}
+
+/* A count beside a page: a block of the signal, never a colour alone. */
+.nav-count,
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge.soft {
+  background: var(--signal-soft);
+  color: var(--signal);
+}
+
+.spine-end {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.gear {
+  display: none;
+}
+
+.account-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.account-slot > button.primary {
+  width: 100%;
+}
+
+.bar-error {
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.spine-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 4px 0;
+  color: var(--ink-3);
+}
+
+.spine-note .b3-mark {
+  width: 14px;
+  height: 14px;
+}
+
+/* The stage: the page, then the foot. */
+.stage {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  padding: 32px 40px 48px;
+}
+
+.column {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 18px 40px 26px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.foot-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.foot-brand .b3-mark {
+  width: 14px;
+  height: 14px;
+}
+
+/* The rail: what needs you and what happened, beside every page. */
+.rail {
+  grid-area: rail;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  background: var(--bg-2);
+  overscroll-behavior: contain;
+}
+
+.rail-inner {
+  display: grid;
+  gap: 0;
+  padding: 18px 20px 28px;
+}
+
+.rail .pane {
+  padding: 8px 0 22px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.rail .pane + .pane {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* On a wide screen the rail holds these; narrower, the page does. */
+.rail-twin {
+  display: none;
+}
+
+/* ---- Panes and cards ---------------------------------------------------------------- */
+
+.card,
+.pane {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--pane);
+  box-shadow: var(--shadow);
+}
+
+.card > :last-child,
+.pane > :last-child {
+  margin-bottom: 0;
+}
+
+.card-head,
+.pane-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  margin: 0 0 16px;
+}
+
+.card-head > .icon {
+  color: var(--ink-3);
+}
+
+.card-end,
+.pane-head > :last-child:not(h2) {
+  margin-left: auto;
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.stack > [id],
+#accounts {
+  scroll-margin-top: 24px;
+}
+
+.page-head {
+  margin: 4px 0 26px;
+}
+
+.page-head h1 {
+  font-size: clamp(30px, 3.4vw, 42px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.page-head p:not(.eyebrow) {
+  max-width: 62ch;
+  margin: 12px 0 0;
+}
+
+.back {
+  margin: 0 0 16px;
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.back a::before {
+  content: "←";
+  font-family: var(--sans);
+  font-size: 14px;
+}
+
+.back a:hover {
+  color: var(--ink);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 44px 28px;
+  text-align: center;
+}
+
+.empty > * {
+  margin: 0;
+}
+
+.empty p {
+  max-width: 46ch;
+}
+
+.empty-code {
+  color: var(--signal);
+  font-family: var(--mono);
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.hint {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--signal);
+  background: var(--signal-soft);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.panel {
+  overflow-wrap: anywhere;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--pane-2);
+}
+
+.notice {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--pane-2);
+  color: var(--ink);
+}
+
+.list + .notice,
+.notice + .list,
+.notice + .card,
+.notice + .form,
+.error + .list {
+  margin-top: 16px;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.page-loader {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 96px 0;
+  color: var(--ink-3);
+}
+
+.page-loader > * {
+  margin: 0;
+}
+
+/* Placeholders: a slow sweep, so a read in progress looks alive. */
+.skeleton {
+  display: block;
+  width: 96px;
+  height: 14px;
+  margin: 4px 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--pane-2) 0%, var(--pane-3) 50%, var(--pane-2) 100%) 0 0 /
+    200% 100%;
+  animation: sweep 1.6s ease-in-out infinite;
+}
+
+.skeleton.wide {
+  width: min(100%, 320px);
+}
+
+.skeleton.big {
+  width: 180px;
+  height: 40px;
+  margin: 10px 0;
+}
+
+.mark.skeleton,
+.avatar.skeleton,
+.event-dot.skeleton {
+  margin: 0;
+}
+
+@keyframes sweep {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+/* ---- Buttons, chips, pills --------------------------------------------------------- */
+
+button,
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--pane-2);
+  color: var(--ink);
+  font: 500 14px/20px var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+
+button:hover,
+.button:hover {
+  border-color: var(--ink-3);
+  background: var(--pane-3);
+  color: var(--ink);
+}
+
+button:active,
+.button:active {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
+}
+
+button.primary,
+.button.primary {
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-weight: 600;
+}
+
+button.primary:hover,
+.button.primary:hover {
+  border-color: var(--signal-2);
+  background: var(--signal-2);
+  color: var(--signal-ink);
+}
+
+button.primary:disabled:hover {
+  border-color: var(--signal);
+  background: var(--signal);
+}
+
+.button .icon,
+button .icon {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.15s;
+}
+
+.button.primary:hover .icon {
+  transform: translate(1px, -1px);
+}
+
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-2);
+}
+
+button.ghost:hover {
+  border-color: var(--line);
+  background: var(--pane-2);
+  color: var(--ink);
+}
+
+/* Destructive: always its word, in danger, never colour alone. */
+button.danger {
+  border-color: var(--line-2);
+  background: transparent;
+  color: var(--danger);
+}
+
+button.danger:hover {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+button.small,
+.button.small {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+button.small .icon,
+.button.small .icon {
+  width: 15px;
+  height: 15px;
+}
+
+button.icon-only {
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  color: var(--ink-3);
+}
+
+button.icon-only .icon {
+  width: 15px;
+  height: 15px;
+}
+
+button.icon-only:hover {
+  color: var(--ink);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.buttons.more {
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+/* A chip names something (a role, a version, a limit); a pill is a status. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+}
+
+.chip.accent {
+  border-color: var(--signal-line);
+  background: var(--signal-soft);
+  color: var(--signal);
+}
+
+/* A proposer, such as an AI agent, apart: a dashed edge. */
+.chip.warn {
+  border-style: dashed;
+  border-color: var(--signal-line);
+  color: var(--signal);
+}
+
+.chip.good {
+  border-color: transparent;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.chip.bad {
+  border-color: transparent;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.chip-remove {
+  min-height: 0;
+  margin-right: -5px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+}
+
+.chip-remove:hover {
+  border: 0;
+  background: none;
+  color: var(--danger);
+}
+
+.chip-remove .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* Status: a shape and a word. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--pane-3);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.pill-mark {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill.pending .pill-mark {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.pill.needs-you,
+.pill.confirmed {
+  background: var(--signal-soft);
+  color: var(--signal);
+}
+
+.pill.scheduled .pill-mark {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.pill.done {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.pill.failed {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.pill.failed .pill-mark {
+  border-radius: 1px;
+  transform: rotate(45deg) scale(0.85);
+}
+
+/* An action's approvals: a dot each, filled as they come. */
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink-3);
+}
+
+.dot.on {
+  background: var(--signal);
+  box-shadow: none;
+}
+
+/* ---- Forms --------------------------------------------------------------------------- */
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.form > * {
+  margin: 0;
+}
+
+label,
+.choice legend {
+  display: grid;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+label .error {
+  font-size: 12.5px;
+}
+
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/22px var(--sans);
+}
+
+input[inputmode="decimal"],
+input[inputmode="numeric"] {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+select {
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8275' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 9.5 5.5 5.5 5.5-5.5'/%3E%3C/svg%3E");
+  background-position: right 13px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  appearance: none;
+}
+
+input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+input:hover,
+select:hover {
+  border-color: var(--ink-3);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-soft);
+}
+
+.choice {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+
+.segmented label {
+  flex: 1 1 auto;
+  display: block;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.segmented input,
+.pick input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  opacity: 0;
+}
+
+.segmented span {
+  display: block;
+  padding: 7px 12px;
+  border-radius: 7px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.segmented span:hover {
+  color: var(--ink);
+}
+
+.segmented input:checked + span {
+  background: var(--pane-3);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+
+.field-label {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* ---- The overview: hero ------------------------------------------------------------- */
+
+.overview {
+  display: grid;
+  gap: 18px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/*
+ * The hero: a blueprint grid that fades from the corner the light comes
+ * from, crop marks at two corners, and the holdings at display size.
+ */
+.hero {
+  position: relative;
+  padding: 26px 28px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(46rem 22rem at 0% 0%, var(--glow), transparent 62%),
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--pane);
+  box-shadow: var(--shadow);
+}
+
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.hero::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--signal);
+  border-left: 2px solid var(--signal);
+  border-top-left-radius: var(--r-lg);
+}
+
+.hero::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 2px solid var(--signal);
+  border-bottom: 2px solid var(--signal);
+  border-bottom-right-radius: var(--r-lg);
+}
+
+.hero-head,
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-name {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.hero-name > * {
+  margin: 0;
+}
+
+.hero-name h1 {
+  font-size: 28px;
+  line-height: 32px;
+}
+
+.hero-id {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--ink-3);
+}
+
+.hero-id code {
+  font-size: 12px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-actions .button,
+.hero-actions button {
+  min-height: 44px;
+  padding: 0 20px;
+}
+
+.hero > .chips {
+  margin-top: 22px;
+}
+
+/* A wallet's mark: its pattern of dots, in ink, on its own quiet hue. */
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: hsl(var(--hue, 36) var(--mark-tint) var(--mark-light));
+}
+
+.mark circle {
+  fill: var(--ink);
+}
+
+/*
+ * The holdings, a column per asset, split by hairlines like a ledger's. Each
+ * column draws its line on its left, one pixel out, and the row clips the
+ * line of whichever column starts it, so a column that wraps starts clean.
+ */
+.holdings {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 26px 0 0 -1px;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+
+.holding {
+  container-type: inline-size;
+  display: grid;
+  flex: 1 1 210px;
+  align-content: start;
+  gap: 0;
+  min-width: 0;
+  padding: 18px 24px 4px;
+  border-left: 1px solid var(--line);
+}
+
+.holding > * {
+  margin: 0;
+}
+
+.holding-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.holding-label strong {
+  color: var(--ink);
+}
+
+/*
+ * The total reads as a headline: as large as its column allows, tabular,
+ * the fraction smaller and quieter, as a ledger sets cents.
+ */
+.holding-amount {
+  margin: 10px 0 12px;
+  font-size: clamp(28px, 20cqi, 56px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.holding-amount .amount-fraction {
+  font-size: 0.6em;
+  letter-spacing: -0.02em;
+}
+
+.amount-fraction {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.amount-symbol {
+  margin-left: 6px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 0.6em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* How an asset splits between accounts: the largest share in the signal. */
+.split {
+  display: grid;
+  gap: 8px;
+  margin: 2px 0 10px;
+}
+
+.split svg {
+  display: block;
+  width: 100%;
+  height: 4px;
+}
+
+.split-0 {
+  fill: var(--signal);
+  color: var(--signal);
+}
+
+.split-1 {
+  fill: var(--ink-2);
+  color: var(--ink-2);
+}
+
+.split-2 {
+  fill: var(--ink-3);
+  color: var(--ink-3);
+}
+
+.split-3 {
+  fill: var(--line-2);
+  color: var(--ink-3);
+}
+
+.split-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  letter-spacing: 0.06em;
+}
+
+.split-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.split-legend span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+}
+
+/* ---- The overview: instruments --------------------------------------------------------- */
+
+/* A strip of cells, hairlines between; a cell that wraps starts clean, as above. */
+.instruments {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--pane);
+  box-shadow: var(--shadow);
+}
+
+.instrument {
+  position: relative;
+  display: grid;
+  flex: 1 1 150px;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  margin: -1px 0 0 -1px;
+  padding: 16px 18px 18px;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.instrument > * {
+  margin: 0;
+}
+
+a.instrument:hover {
+  background: var(--pane-2);
+  color: var(--ink);
+}
+
+/* Something waits for you here: the signal's wash and its top edge. */
+.instrument.hot {
+  background: var(--signal-soft);
+  box-shadow: inset 0 2px 0 var(--signal);
+}
+
+a.instrument.hot:hover {
+  background: var(--signal-soft);
+}
+
+.instrument-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-3);
+}
+
+.instrument-label .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.instrument.hot .instrument-label,
+.instrument.warn .instrument-label {
+  color: var(--signal);
+}
+
+.instrument-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.instrument-value .unit {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.instrument.warn .instrument-value {
+  color: var(--signal);
+}
+
+.instrument-note,
+.tile-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.instrument.hot .instrument-note {
+  color: var(--signal);
+  font-weight: 500;
+}
+
+/* The version's check, in its cell: a link's weight, so the cell keeps its shape. */
+.instrument .tile-note button {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--signal);
+  font-size: 12.5px;
+  line-height: 18px;
+  text-align: left;
+  white-space: normal;
+}
+
+.instrument .tile-note button:hover {
+  background: none;
+  color: var(--signal-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tile-note.good {
+  color: var(--ok);
+}
+
+.tile-note.good .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.tile-note.release {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.tile-note.release p {
+  margin: 0;
+}
+
+/* The cycles gauge: cells, filled to what the wallet has, the floor marked. */
+.gauge {
+  display: block;
+  width: 100%;
+  height: 8px;
+}
+
+.gauge rect {
+  fill: var(--line-2);
+}
+
+.gauge rect.floor {
+  fill: var(--danger-soft);
+}
+
+.gauge rect.on {
+  fill: var(--ink);
+}
+
+.instrument.warn .gauge rect.on {
+  fill: var(--signal);
+}
+
+/* ---- What needs you ----------------------------------------------------------------------- */
+
+.pane-calm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ok);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.pane-calm .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.calm {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.pane-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.pane-link .icon {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.15s;
+}
+
+.pane-link:hover {
+  color: var(--signal);
+}
+
+.pane-link:hover .icon {
+  transform: translateX(2px);
+}
+
+.needs > .notice,
+.needs > .error {
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+/* What is wrong or worth watching: the check's shape, its title and what to do. */
+.alerts {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--signal-line);
+  border-radius: var(--r-md);
+  background: var(--signal-soft);
+}
+
+.alert.problem {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.alert p {
+  margin: 0;
+}
+
+.alert-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.alert-title a {
+  color: var(--ink);
+}
+
+.alert-text {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.alert .command {
+  margin-top: 8px;
+}
+
+/* A request: a ticket with an edge; a change to who controls the wallet gets a hazard edge. */
+.tickets {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticket {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 14px 14px 18px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--pane-2);
+}
+
+.ticket::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--signal);
+}
+
+.ticket.watch::before {
+  background: repeating-linear-gradient(-45deg, var(--signal) 0 5px, transparent 5px 9px);
+}
+
+.ticket.ready::before {
+  background: var(--ok);
+}
+
+.ticket > * {
+  margin: 0;
+}
+
+.ticket-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ticket-head .pill {
+  margin-left: auto;
+}
+
+.ticket-id {
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.ticket-text {
+  font-size: 13.5px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.ticket .details {
+  margin-top: 10px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 17px;
+}
+
+.ticket-code {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.ticket-code p {
+  margin: 0;
+}
+
+.ticket-code .code {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.ticket-more {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.ticket-more:hover {
+  color: var(--signal);
+}
+
+/* ---- Activity --------------------------------------------------------------------------------- */
+
+.timeline {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 11px 0;
+}
+
+.event + .event {
+  border-top: 1px solid var(--line);
+}
+
+.event-dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--pane-3);
+  color: var(--ink-2);
+}
+
+.event-dot .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.event-dot.good {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.event-dot.bad {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.event-dot.warn,
+.event-dot.accent {
+  background: var(--signal-soft);
+  color: var(--signal);
+}
+
+.event-text {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.event-text strong {
+  font-weight: 600;
+}
+
+.event-time {
+  padding-top: 4px;
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* An entry new since you last looked: the word, and a wash. */
+.event.fresh {
+  margin: 0 -10px;
+  padding-right: 10px;
+  padding-left: 10px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--signal-soft), transparent 80%);
+}
+
+.event.fresh + .event,
+.event + .event.fresh {
+  border-top-color: transparent;
+}
+
+.new-mark {
+  display: inline-block;
+  margin-left: 8px;
+  color: var(--signal);
+  font-size: 9.5px;
+  vertical-align: 1px;
+}
+
+.fresh-count {
+  border-color: var(--signal-line);
+  color: var(--signal);
+}
+
+.timeline.compact .event {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.timeline.compact .event.fresh {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
+.timeline.compact .event-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.timeline.compact .event-text {
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+/* ---- Accounts: cards ------------------------------------------------------------------- */
+
+.accounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--pane-2);
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.account:hover {
+  border-color: var(--signal-line);
+}
+
+.account:has(.account-link:focus-visible) {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.account > * {
+  margin: 0;
+}
+
+.account-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.account-top > .icon {
+  margin-left: auto;
+  color: var(--ink-3);
+  transition:
+    color 0.15s,
+    transform 0.15s;
+}
+
+.account:hover .account-top > .icon {
+  color: var(--signal);
+  transform: translate(1px, -1px);
+}
+
+.account-name {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+}
+
+.account-name strong {
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-name > span {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The card's link covers the card; the copy button sits above it. */
+.account-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.account-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.account-link:focus-visible {
+  outline: none;
+}
+
+.account-balance {
+  min-height: 30px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.025em;
+}
+
+.account-balance .skeleton {
+  width: 120px;
+  height: 22px;
+}
+
+.account-balance .quiet,
+.account-balance .error {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.account-address {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+}
+
+.account-address code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-address button {
+  position: relative;
+  z-index: 1;
+}
+
+.account-outline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+/* An account's other tokens, a line each. */
+.holds {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.held {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.held .amount-symbol {
+  display: none;
+}
+
+/* An account or a member by its initials or kind, in plain text: networks are named, never drawn. */
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--pane);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.avatar.token {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* The tracked tokens and chains, under the accounts. */
+.tokens {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.tokens > * {
+  margin: 0;
+}
+
+.tokens .form {
+  margin: 4px 0 6px;
+}
+
+.accounts-more {
+  margin: 14px 0 0;
+}
+
+/* ---- The health chip and its panel ---------------------------------------------------- */
+
+.account-menu {
+  position: relative;
+  display: flex;
+}
+
+button.who {
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--pane);
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+button.who:hover,
+button.who[aria-expanded="true"] {
+  border-color: var(--line-2);
+  background: var(--pane-2);
+  color: var(--ink);
+}
+
+.who code {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
+/* All good: the logo's node, still. */
+.health-dot {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Needs you: a ring leaves the node, as in the design system's loader. */
+.who.attention .health-dot::after,
+.who.problem .health-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  animation: health-ring 2.6s ease-out infinite;
+}
+
+/* Something is wrong: the node turns to danger. */
+.who.problem .health-dot {
+  background: var(--danger);
+}
+
+.who.problem .health-dot::after {
+  border-color: var(--danger);
+}
+
+@keyframes health-ring {
+  0% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  40%,
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+.health-panel {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  z-index: 40;
+  display: grid;
+  gap: 14px;
+  width: 340px;
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+  padding: 18px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--pane);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+}
+
+.health-panel > * {
+  margin: 0;
+}
+
+.health-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.health-news {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--pane-2);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.health-news:hover {
+  border-color: var(--signal-line);
+  color: var(--ink);
+}
+
+.health-news .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+}
+
+.health-foot {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.health-foot > * {
+  margin: 0;
+}
+
+/* Checks, each a shape and a word: a node, a ringed node, a danger diamond. */
+.health-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.health-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+}
+
+.health-item > div > * {
+  margin: 0;
+}
+
+.health-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.health-title a {
+  color: var(--ink);
+}
+
+.health-text {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.health-mark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.pane-head .health-mark,
+.health-head .health-mark {
+  margin-top: 0;
+}
+
+.health-mark.attention {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.health-mark.problem {
+  border-radius: 1px;
+  background: var(--danger);
+  transform: rotate(45deg) scale(0.9);
+}
+
+.all-good {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.all-good .health-mark {
+  margin-top: 0;
+}
+
+/* ---- Codes, addresses, commands ------------------------------------------------------- */
+
+.address-box,
+.command {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+
+.address-box code,
+.command code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.command code {
+  color: var(--ink-2);
+}
+
+.code {
+  margin: 8px 0;
+  padding: 12px 16px;
+  border: 1px dashed var(--signal-line);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 36px;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.details {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 18px;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Approvals, send, claim and join ------------------------------------------------- */
+
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 20px 20px 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--pane);
+  box-shadow: var(--shadow);
+}
+
+.item::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--line-2);
+}
+
+.item:has(.pill.confirmed)::before {
+  background: var(--ok);
+}
+
+.item:has(.pill.pending)::before {
+  background: var(--signal);
+}
+
+/* An EVM address or a call's data is one long word: it wraps, so a phone's page stays its width. */
+.item > * {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.item-head strong {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.item .buttons {
+  margin-top: 4px;
+}
+
+.done-badge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.claim {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 44px 28px;
+  text-align: center;
+}
+
+.claim > * {
+  margin: 0;
+}
+
+.steps {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--pane-2);
+}
+
+.step p {
+  min-width: 0;
+  margin: 0;
+}
+
+.step-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.step.done .step-number {
+  border-color: transparent;
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+.sign-in {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.sign-in > * {
+  margin: 0;
+}
+
+.step .sign-in,
+.pane .sign-in {
+  justify-items: start;
+}
+
+.pane .sign-in {
+  margin-top: 12px;
+}
+
+/* ---- Receive ----------------------------------------------------------------------------- */
+
+.receive {
+  display: grid;
+  gap: 16px;
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 8px;
+}
+
+.pick {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 22px;
+  cursor: pointer;
+}
+
+.pick-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--pane);
+}
+
+.pick:hover .pick-body {
+  border-color: var(--ink-3);
+}
+
+.pick input:checked + .pick-body {
+  border-color: var(--signal);
+  background: var(--signal-soft);
+}
+
+.pick input:focus-visible + .pick-body {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.pick .avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.pick-name {
+  display: grid;
+  min-width: 0;
+}
+
+.pick-name strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-name span {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.receive-card {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  padding: 30px;
+  background:
+    radial-gradient(34rem 18rem at 100% 0%, var(--glow), transparent 64%),
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--pane);
+}
+
+.receive-card > * {
+  margin: 0;
+}
+
+.receive-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.receive-head p {
+  margin: 0;
+}
+
+/* The QR code beside the address; on a phone, above it. */
+.receive-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.receive-main {
+  display: grid;
+  gap: 16px;
+}
+
+.receive-main > * {
+  margin: 0;
+}
+
+/* Always dark on light: scanners read a QR code that way round, in either theme. */
+.qr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.qr svg {
+  display: block;
+  padding: 8px;
+  border-radius: var(--r-md);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px var(--line-2),
+    0 0 0 6px var(--pane-2);
+}
+
+.qr-light {
+  fill: #ffffff;
+}
+
+.qr-dark {
+  fill: #121110;
+}
+
+.qr figcaption {
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.receive-address {
+  display: grid;
+  gap: 8px;
+}
+
+.receive-address > * {
+  margin: 0;
+}
+
+/*
+ * The address, large, its groups apart. Each group is an inline block, so a
+ * line can break between groups, and a selection still copies the address
+ * with no space or line break inside it.
+ */
+.receive-text {
+  padding: 20px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+
+.receive-text code {
+  display: block;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 32px;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.receive-text code span {
+  display: inline-block;
+  margin-right: 0.6em;
+}
+
+.receive-text code span:nth-child(odd) {
+  color: var(--ink);
+}
+
+.receive-text code span:nth-child(even) {
+  color: var(--ink-2);
+}
+
+.receive-text code span:last-child {
+  margin-right: 0;
+}
+
+.receive-note {
+  padding: 12px 16px;
+  border-left: 2px solid var(--signal);
+  background: var(--signal-soft);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+/* ---- An account's page ------------------------------------------------------------------ */
+
+.hero-top > .avatar {
+  width: 54px;
+  height: 54px;
+  font-size: 12px;
+}
+
+.addresses {
+  display: grid;
+  gap: 8px;
+}
+
+.addresses > * {
+  margin: 0;
+}
+
+.addresses .field-label:not(:first-child) {
+  margin-top: 10px;
+}
+
+.open-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.open-item {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--pane-2);
+}
+
+.open-item p {
+  margin: 0;
+}
+
+/* ---- Members, policy and settings --------------------------------------------------------- */
+
+.notice-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--pane);
+}
+
+.notice-card > .icon {
+  margin-top: 1px;
+  color: var(--ink-2);
+}
+
+.notice-card.warn {
+  border-color: var(--signal-line);
+  background: var(--signal-soft);
+}
+
+.notice-card.warn > .icon {
+  color: var(--signal);
+}
+
+.notice-card.bad {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.notice-card.bad > .icon {
+  color: var(--danger);
+}
+
+.notice-body p {
+  margin: 0 0 4px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 19px;
+}
+
+.notice-body .notice-title {
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.roster {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roster-item {
+  display: grid;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.roster-item + .roster-item {
+  border-top: 1px solid var(--line);
+}
+
+.roster-item:first-child {
+  padding-top: 0;
+}
+
+.roster-item:last-child {
+  padding-bottom: 0;
+}
+
+.roster-item > * {
+  margin: 0;
+}
+
+.roster-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.roster-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.roster-name p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.roster-name strong {
+  font-weight: 600;
+}
+
+.roster-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.roster-item .panel {
+  margin: 0;
+}
+
+.roles {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.roles div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+}
+
+.roles dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* From the new device: the wallet's address as a QR code, beside the steps. */
+.add-device {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.add-device .steps {
+  margin: 0;
+}
+
+.add-device .step {
+  align-items: flex-start;
+}
+
+.add-device .step > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.add-device .step > div > * {
+  margin: 0;
+}
+
+/* The policy, as a ledger. */
+.rules {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 19px;
+}
+
+.rules th,
+.rules td {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.rules tbody th {
+  font-weight: 500;
+}
+
+.rules td {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rules thead th {
+  padding-top: 0;
+  color: var(--ink-3);
+}
+
+.rules tr:last-child th,
+.rules tr:last-child td {
+  border-bottom: 0;
+}
+
+.limits {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.limits p {
+  margin: 0;
+}
+
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -8px 0 22px;
+}
+
+.section-nav a {
+  padding: 5px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.section-nav a:hover {
+  border-color: var(--signal-line);
+  color: var(--ink);
+}
+
+.member-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.member-summary > * {
+  margin: 0;
+}
+
+.avatars {
+  display: flex;
+}
+
+.avatars .avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 12.5px;
+  box-shadow: 0 0 0 3px var(--pane);
+}
+
+.avatars .avatar + .avatar {
+  margin-left: -8px;
+}
+
+/* Settings rows: a label, then what it is, a hairline between. */
+.settings-rows {
+  display: grid;
+  margin: 0 0 16px;
+}
+
+.settings-rows > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-rows > div:first-child {
+  padding-top: 0;
+}
+
+.settings-rows dt {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.settings-rows dd {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.settings-rows dd > * {
+  margin: 0;
+}
+
+.settings-rows .with-copy {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.settings-rows code {
+  overflow-wrap: anywhere;
+}
+
+/* ---- Below a wide screen: the rail's panes move into the page -------------------------- */
+
+@media (max-width: 1359px) {
+  .shell {
+    grid-template-columns: var(--spine) minmax(0, 1fr);
+    grid-template-areas: "spine stage";
+  }
+
+  .rail {
+    display: none;
+  }
+
+  .rail-twin {
+    display: block;
+  }
+}
+
+/* ---- A tablet: the spine is a bar along the top ------------------------------------------ */
+
+@media (max-width: 1023px) {
+  .shell,
+  .shell.no-rail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "spine"
+      "stage";
+  }
+
+  .spine {
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    height: 62px;
+    padding: 0 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--scrim);
+    backdrop-filter: saturate(1.2) blur(14px);
+    -webkit-backdrop-filter: saturate(1.2) blur(14px);
+  }
+
+  .brand {
+    align-self: center;
+    margin: 0;
+    padding: 4px 2px;
+  }
+
+  .nav {
+    flex: 1;
+    flex-direction: row;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .nav a {
+    height: 38px;
+    padding: 0 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .nav a[aria-current="page"]::before {
+    top: auto;
+    right: 12px;
+    bottom: -12px;
+    left: 12px;
+    width: auto;
+    height: 2px;
+  }
+
+  .nav a.nav-extra,
+  .nav-group {
+    display: none;
+  }
+
+  .spine-end {
+    flex-direction: row;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .gear {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--r-md);
+    color: var(--ink-2);
+  }
+
+  .gear:hover,
+  .gear[aria-current="page"] {
+    background: var(--pane-2);
+    color: var(--ink);
+  }
+
+  .account-slot {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  button.who {
+    width: auto;
+    min-height: 38px;
+    border-radius: 999px;
+  }
+
+  .who code {
+    max-width: 120px;
+  }
+
+  .health-panel {
+    top: calc(100% + 10px);
+    right: 0;
+    bottom: auto;
+    left: auto;
+  }
+
+  .spine-note {
+    display: none;
+  }
+
+  .page {
+    padding: 26px 24px 40px;
+  }
+
+  .foot {
+    padding: 18px 24px 26px;
+  }
+}
+
+@media (max-width: 860px) {
+  .nav a .icon {
+    display: none;
+  }
+
+  button.who {
+    justify-content: center;
+    width: 38px;
+    padding: 0;
+  }
+
+  .who code {
+    display: none;
+  }
+}
+
+/* ---- A phone: the pages are a tab bar along the bottom ------------------------------------- */
+
+@media (max-width: 639px) {
+  /* A filter on the bar would make it the tab bar's containing block, so the blur moves down. */
+  .spine {
+    gap: 10px;
+    height: 56px;
+    padding: 0 14px;
+    background: var(--bg-2);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--scrim);
+    backdrop-filter: saturate(1.2) blur(14px);
+    -webkit-backdrop-filter: saturate(1.2) blur(14px);
+  }
+
+  .nav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    height: 52px;
+    padding: 0 2px;
+    border-radius: var(--r-md);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
+  }
+
+  .nav a .icon {
+    display: block;
+    width: 21px;
+    height: 21px;
+  }
+
+  .nav a[aria-current="page"] {
+    background: transparent;
+  }
+
+  .nav a[aria-current="page"]::before {
+    top: -6px;
+    right: 30%;
+    bottom: auto;
+    left: 30%;
+    height: 2px;
+  }
+
+  .nav-slot {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 6px);
+    margin: 0;
+  }
+
+  .nav-count {
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 10px;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  .spine-end {
+    margin-left: auto;
+  }
+
+  .health-panel {
+    position: fixed;
+    top: 64px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-height: calc(100dvh - 160px);
+  }
+
+  .stage {
+    padding-bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+
+  .page {
+    padding: 18px 14px 32px;
+  }
+
+  .foot {
+    padding: 16px 14px 20px;
+  }
+
+  .card,
+  .pane,
+  .item {
+    padding: 16px;
+  }
+
+  .hero {
+    padding: 18px 16px 14px;
+  }
+
+  .hero-name h1 {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .mark {
+    width: 46px;
+    height: 46px;
+  }
+
+  .hero-name {
+    flex-basis: 180px;
+  }
+
+  .hero-actions {
+    width: 100%;
+  }
+
+  .hero-actions .button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .holdings {
+    margin-top: 18px;
+  }
+
+  /* Two columns, so five assets still leave room for what needs you. */
+  .holdings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-left: 0;
+    border-top: 0;
+  }
+
+  .holding {
+    padding: 12px 12px 2px 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .holding:nth-child(even) {
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+  }
+
+  .holding-amount {
+    margin: 6px 0 8px;
+  }
+
+  .split-legend {
+    gap: 2px 10px;
+  }
+
+  .instrument {
+    flex-basis: 140px;
+    padding: 14px;
+  }
+
+  .instrument-value {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .accounts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .receive-card {
+    padding: 18px;
+  }
+
+  .receive-body,
+  .add-device {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .roles div,
+  .settings-rows > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .receive-text {
+    padding: 14px;
+  }
+
+  .receive-text code {
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .card-head {
+    flex-wrap: wrap;
+  }
+
+  .page-head h1 {
+    font-size: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- The assistant, contracts and canisters ------------------------------------------ */
+
+.column > .card + .card,
+.column > .card + .quiet {
+  margin-top: 16px;
+}
+
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 13px/20px var(--mono);
+  resize: vertical;
+}
+
+textarea::placeholder {
+  color: var(--ink-3);
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-soft);
+}
+
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--signal);
+}
+
+.pre,
+.output,
+.chat-you,
+.chat-reply {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.output {
+  max-height: 420px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 12.5px/19px var(--mono);
+  overflow: auto;
+}
+
+.methods {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.methods > li {
+  border-bottom: 1px solid var(--line);
+}
+
+button.method {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+button.method:hover {
+  background: var(--pane-2);
+}
+
+.method-name,
+.types {
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.method-form {
+  padding: 6px 4px 20px;
+}
+
+.types {
+  color: var(--ink-2);
+  line-height: 20px;
+}
+
+.chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.chat > * {
+  margin: 0;
+}
+
+.chat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.chat-end {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.chat-log {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  min-height: 220px;
+  max-height: min(62vh, 720px);
+  padding: 4px 2px;
+  overflow-y: auto;
+}
+
+.chat-log > * {
+  margin: 0;
+}
+
+.chat-empty {
+  display: grid;
+  gap: 12px;
+  align-self: center;
+}
+
+.chat-empty > * {
+  margin: 0;
+}
+
+.chat-you {
+  justify-self: end;
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: var(--r-lg) var(--r-lg) 4px var(--r-lg);
+  background: var(--pane-3);
+}
+
+.chat-reply {
+  max-width: 68ch;
+}
+
+.chat-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.chat-step .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--ok);
+}
+
+.chat-step.failed {
+  color: var(--danger);
+}
+
+.proposal {
+  display: grid;
+  gap: 10px;
+  border-color: var(--signal-line);
+}
+
+.proposal > * {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.chat-form {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+
+.chat-form textarea {
+  font: 400 15px/22px var(--sans);
+  resize: none;
+}

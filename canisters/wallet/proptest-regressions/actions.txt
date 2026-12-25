@@ -1,0 +1,13 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 83347545b538ce3c316516627e7deaafcd88001b9c5945b93c0b34ba8ab82163 # shrinks to steps = [Stall(true), Wait(3600000000000), Execute(Sends)]
+cc 3ab9ab4c807bbfe032df1926f06a9ffa593d3ec7ce1dc4611d33777c8de1cb9f # shrinks to steps = [Execute(SendsAndTraps), Reject, Execute(Sends)]
+cc c12c015a31cd36bb4262120a4e897a089ae496a72dd5bdf1c0f24fc21c26cfd8 # shrinks to steps = [Execute(SendsAndTraps), Reject]
+cc eef9bc0c49846c673496bb0da253eea3f65ae237ea3b68b194e2ba640eb781f0 # shrinks to start = 219070183706222, steps = [Wait(340474591348652), Execute(SendsUnheard), Wait(45255224945126)]
+cc a4c7657719d0bb999c20d11df874c2111246c529cb22d8362b9e090ac50b17d3 # shrinks to start = 0, steps = [Execute(SendsUnheard), Execute(RefusesFirst)]
+cc 72a25d3d0ca5703d6147d88da6ea2e40349ad94fa04191ed8d5d2d269ff39e07 # shrinks to start = 0, steps = [Execute(true, true, Full), Execute(false, false, TakesAndTraps), Reject]
+cc 73bd6ed2169d4d161ea5883e56bf8608378c9aca90defd185701d8423b2f01a2 # shrinks to start = 28681864796036, steps = [Execute(true, true, TakesUnheard), Reject, Execute(false, false, Takes)]

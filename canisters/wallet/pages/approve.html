@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approve · B3Wallet</title>
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="/approve.css">
+<script type="module" src="/approve.js"></script>
+</head>
+<body>
+<main>
+<header>
+<h1>B3Wallet</h1>
+<p class="muted">The wallet's own page. Only a passkey of this address approves here, and every sentence below is the wallet's.</p>
+<p class="muted" id="wallet"></p>
+</header>
+<p id="status" role="status">Loading…</p>
+<section id="claim" hidden>
+<h2>Claim this wallet</h2>
+<p>This link makes you the wallet's first owner. Your device makes a passkey for this address, and from then on that passkey approves every transfer here.</p>
+<label for="claim-name">A name for this passkey</label>
+<input id="claim-name" maxlength="64" value="My passkey">
+<button id="claim-button" type="button">Create a passkey and claim</button>
+</section>
+<section id="signin" hidden>
+<p id="signin-text"></p>
+<button id="find-button" type="button" hidden>Use my passkey</button>
+<button id="read-button" type="button" hidden>Show what waits for me</button>
+</section>
+<section id="actions" hidden>
+<h2 id="actions-title">Open actions</h2>
+<p id="actions-empty" class="muted" hidden>Nothing waits for an approval.</p>
+<ol id="list"></ol>
+<p><a id="show-all" href="#" hidden>Show every open action</a></p>
+</section>
+<section id="requests" hidden>
+<h2>Requests to your agent</h2>
+<p class="muted">What you ask your agent to do, in your own words. Your agent answers a request with one transfer. The wallet's guard reads that transfer against your words when it is proposed, and what it says shows above before you approve.</p>
+<p id="asked-empty" class="muted" hidden>No open requests.</p>
+<ol id="asked-list"></ol>
+<div id="ask" hidden>
+<label for="ask-text">Ask your agent</label>
+<textarea id="ask-text" rows="3" autocomplete="off" spellcheck="true"></textarea>
+<p class="muted" id="ask-count"></p>
+<button id="ask-button" type="button" disabled>Write this request with my passkey</button>
+<p class="result" id="ask-result" role="status"></p>
+</div>
+</section>
+<template id="item">
+<li class="card">
+<p class="words"></p>
+<ul class="details"></ul>
+<p class="request" hidden></p>
+<p class="verdict" hidden></p>
+<ul class="reasons"></ul>
+<p class="muted proposed"></p>
+<p class="state"></p>
+<p class="result" role="status"></p>
+<div class="buttons">
+<button class="approve" type="button">Approve with my passkey</button>
+<button class="reject" type="button">Reject</button>
+</div>
+</li>
+</template>
+<template id="asked">
+<li class="card">
+<p class="asked-text"></p>
+<p class="muted asked-words"></p>
+<p class="result" role="status"></p>
+<div class="buttons">
+<button class="close" type="button">Close this request</button>
+</div>
+</li>
+</template>
+</main>
+</body>
+</html>
