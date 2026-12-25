@@ -1,0 +1,232 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # The PocketIC server the pocket-ic crate pins (LATEST_SERVER_VERSION).
+  # No checksum is published with the release; this one was recorded from the
+  # first download on 2026-10-20, so a changed binary fails the job.
+  POCKET_IC_VERSION: 16.1.0
+  POCKET_IC_SHA256: 131219d90dcf9bf6f3ed8ee02d8f55504ea24a6db382f5680675b7bd6b7ed3bf
+  # The ICRC-1 ledger the PocketIC tests install as the ICP ledger and as a
+  # token. The checksum is the one the release lists in its SHA256SUMS.
+  ICRC1_LEDGER_RELEASE: ledger-suite-icrc-2025-09-01
+  ICRC1_LEDGER_SHA256: 24e6b0b09ba44b1123453877994bb59ce75555c2e33f19f58163a3e0c6e62bd1
+  # The Bitcoin Core node the regtest tests start. The checksum is the one
+  # all 16 builders of the release signed in bitcoin-core/guix.sigs.
+  BITCOIN_CORE_VERSION: "31.1"
+  BITCOIN_CORE_SHA256: b80d9c3e04da78fb6f0569685673418cf686fadba9042d926d13fb87ff503f9e
+  # icp-cli, which the recovery tool's test drives as owners do. The
+  # checksum is of the npm registry's tarball, which matched the registry's
+  # sha512 integrity on 2026-10-22.
+  ICP_CLI_VERSION: 1.7.0
+  ICP_CLI_SHA256: b92746f1a8289cb7c86192f531ec50f6fa13d7e28c56b14df2d720f7b36172ed
+  # The Node release the UI build is pinned to (ui/package.json's engines).
+  # The checksum is the one nodejs.org lists in the release's SHASUMS256.txt.
+  NODE_VERSION: 22.22.0
+  NODE_SHA256: 9aa8e9d2298ab68c600bd6fb86a6c13bce11a4eca1ba9b39d79fa021755d7c37
+  # The guard's comparison tests read the case files of crates/guard/tests/data
+  # and fail without one. The public copy of this repository leaves them out
+  # (.gitattributes), so there a test without its file is skipped.
+  GUARD_FIXTURES: ${{ github.repository == 'B3Pay/B3Wallet' && 'optional' || 'required' }}
+
+jobs:
+  # The wallet embeds its approve page's SDK, canisters/wallet/pages/ic.js,
+  # and the default UI it puts on its frontend, canisters/wallet/frontend, so
+  # its build needs no Node. This job checks that they are exactly what ui/
+  # builds, and that a second build from a clean copy elsewhere gives the same
+  # bytes. The approve page's other files are written as they ship.
+  ui:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Node
+        run: |
+          curl -sSfL -o "${RUNNER_TEMP}/node.tar.xz" \
+            "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz"
+          echo "${NODE_SHA256}  ${RUNNER_TEMP}/node.tar.xz" | sha256sum --check
+          mkdir "${RUNNER_TEMP}/node"
+          tar -xJf "${RUNNER_TEMP}/node.tar.xz" -C "${RUNNER_TEMP}/node" --strip-components=1
+          echo "${RUNNER_TEMP}/node/bin" >> "${GITHUB_PATH}"
+
+      - name: Install the locked dependencies
+        run: npm ci
+
+      - name: Build the pages
+        run: npm run build
+
+      - name: The committed pages are the build's
+        working-directory: .
+        run: |
+          git diff --exit-code -- canisters/wallet/pages canisters/wallet/frontend
+          untracked=$(git status --porcelain --untracked-files=all -- canisters/wallet/pages canisters/wallet/frontend)
+          if [ -n "${untracked}" ]; then echo "${untracked}"; exit 1; fi
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Unit and lint rule tests
+        run: npm test
+
+      - name: A clean build in another directory gives the same bytes
+        working-directory: .
+        run: |
+          git worktree add --detach "${RUNNER_TEMP}/again" HEAD
+          (cd "${RUNNER_TEMP}/again/ui" && npm ci && node build.mjs --out "${RUNNER_TEMP}/again-out")
+          diff -r canisters/wallet/frontend "${RUNNER_TEMP}/again-out/frontend"
+          cmp canisters/wallet/pages/ic.js "${RUNNER_TEMP}/again-out/pages/ic.js"
+          sha256sum canisters/wallet/frontend/* canisters/wallet/pages/ic.js
+
+  # The MCP server an AI agent runs on its owner's computer (mcp/README.md).
+  # Its tests call its tools against a fake replica, on the Node the UI pins.
+  mcp:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Node
+        run: |
+          curl -sSfL -o "${RUNNER_TEMP}/node.tar.xz" \
+            "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz"
+          echo "${NODE_SHA256}  ${RUNNER_TEMP}/node.tar.xz" | sha256sum --check
+          mkdir "${RUNNER_TEMP}/node"
+          tar -xJf "${RUNNER_TEMP}/node.tar.xz" -C "${RUNNER_TEMP}/node" --strip-components=1
+          echo "${RUNNER_TEMP}/node/bin" >> "${GITHUB_PATH}"
+
+      - name: Install the locked dependencies, and write the bindings
+        run: npm ci
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+  wallet:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          # The upgrade test builds the previous release from history.
+          fetch-depth: 0
+
+      - name: Install the pinned toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy (native)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Clippy (canister target)
+        run: cargo clippy -p wallet -p release_channel -p factory -p controller -p caller -p evm_rpc_mock --target wasm32-unknown-unknown --locked -- -D warnings
+
+      - name: Unit, interface and release tool tests
+        run: cargo test --workspace --exclude integration --locked -- --nocapture
+
+      # The digests the recovery keys sign, computed again in Python from
+      # docs/recovery.md alone.
+      - name: The recovery guide's encoding gives its test vectors
+        run: python3 -I tools/recovery-tool/vectors.py
+
+      # The previous release is the pull request's base, or on main the commit
+      # before. It builds in its own target directory: both builds write
+      # wallet.wasm under the same name, and a shared directory can leave one
+      # release's Wasm where the other's should be.
+      - name: Build the previous release's Wasm
+        env:
+          PREVIOUS: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git worktree add --detach "${RUNNER_TEMP}/previous" "${PREVIOUS}"
+          cargo build --manifest-path "${RUNNER_TEMP}/previous/Cargo.toml" \
+            --target-dir "${RUNNER_TEMP}/previous-target" \
+            -p wallet --target wasm32-unknown-unknown --release --locked
+          echo "PREVIOUS_WALLET_WASM=${RUNNER_TEMP}/previous-target/wasm32-unknown-unknown/release/wallet.wasm" >> "${GITHUB_ENV}"
+
+      # The caller canister lets the PocketIC tests call as a canister, and
+      # the EVM RPC stand-in answers them as the EVM RPC canister.
+      - name: Build the wallet, release channel, factory, controller, caller and EVM RPC stand-in Wasm
+        run: cargo build -p wallet -p release_channel -p factory -p controller -p caller -p evm_rpc_mock --target wasm32-unknown-unknown --release --locked
+
+      # Owners check a controller's module hash against this build
+      # (docs/recovery.md), so it must not depend on where the source sits.
+      - name: The controller builds to the same bytes in another directory
+        run: |
+          git worktree add --detach "${RUNNER_TEMP}/controller-again" HEAD
+          here=$(scripts/build-controller.sh)
+          there=$("${RUNNER_TEMP}/controller-again/scripts/build-controller.sh")
+          echo "${here}"
+          echo "${there}"
+          [ "${here%% *}" = "${there%% *}" ]
+
+      - name: Download the PocketIC server
+        run: |
+          curl -sSfL -o pocket-ic.gz \
+            "https://github.com/dfinity/pocketic/releases/download/${POCKET_IC_VERSION}/pocket-ic-x86_64-linux.gz"
+          echo "${POCKET_IC_SHA256}  pocket-ic.gz" | sha256sum --check
+          gunzip pocket-ic.gz
+          chmod +x pocket-ic
+          echo "POCKET_IC_BIN=${PWD}/pocket-ic" >> "${GITHUB_ENV}"
+
+      - name: Download the ICRC-1 ledger Wasm
+        run: |
+          curl -sSfL -o ic-icrc1-ledger.wasm.gz \
+            "https://github.com/dfinity/ic/releases/download/${ICRC1_LEDGER_RELEASE}/ic-icrc1-ledger.wasm.gz"
+          echo "${ICRC1_LEDGER_SHA256}  ic-icrc1-ledger.wasm.gz" | sha256sum --check
+          echo "ICRC1_LEDGER_WASM=${PWD}/ic-icrc1-ledger.wasm.gz" >> "${GITHUB_ENV}"
+
+      - name: Download Bitcoin Core
+        run: |
+          curl -sSfL -o bitcoin-core.tar.gz \
+            "https://bitcoincore.org/bin/bitcoin-core-${BITCOIN_CORE_VERSION}/bitcoin-${BITCOIN_CORE_VERSION}-x86_64-linux-gnu.tar.gz"
+          echo "${BITCOIN_CORE_SHA256}  bitcoin-core.tar.gz" | sha256sum --check
+          tar -xzf bitcoin-core.tar.gz
+          echo "BITCOIND=${PWD}/bitcoin-${BITCOIN_CORE_VERSION}/bin/bitcoind" >> "${GITHUB_ENV}"
+          echo "BITCOIN_CLI=${PWD}/bitcoin-${BITCOIN_CORE_VERSION}/bin/bitcoin-cli" >> "${GITHUB_ENV}"
+
+      - name: Download icp-cli
+        run: |
+          curl -sSfL -o icp-cli.tgz \
+            "https://registry.npmjs.org/@icp-sdk/icp-cli-linux-x64/-/icp-cli-linux-x64-${ICP_CLI_VERSION}.tgz"
+          echo "${ICP_CLI_SHA256}  icp-cli.tgz" | sha256sum --check
+          mkdir icp-cli
+          tar -xzf icp-cli.tgz -C icp-cli
+          echo "ICP_CLI=${PWD}/icp-cli/package/bin/icp" >> "${GITHUB_ENV}"
+
+      - name: PocketIC tests, with the upgrade from the previous release, regtest and a 100 MiB release
+        run: cargo test -p integration --locked -- --include-ignored
+
+      - name: The recovery tool drives a controller, directly and through icp-cli
+        run: cargo test -p recovery-tool --locked -- --include-ignored

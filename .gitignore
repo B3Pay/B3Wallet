@@ -1,37 +1,15 @@
-# Various IDEs and Editors
-.vscode/
-.idea/
-**/*~
-
-# Mac OSX temporary files
-.DS_Store
-**/.DS_Store
-
-# dfx temporary files
-.dfx/
-
-# frontend code
+/target/
 node_modules/
-out/
-
-# Next.js
-.next/
-
-# Rust build artifacts
-target/
-
-.env
-.yarn
-
-frontend/declarations/
-Cargo.lock
-package-lock.json
-yarn.lock
-yarn-error.log
-deps/pulled.json
-# ignore all files in the deps/candid directory
-deps/candid/*
-*/declarations/*
-canisters/*/*.wasm
-canisters/*/*.did
-canisters/*/*.gz
+.icp/
+.dfx/
+*.wasm
+*.wasm.gz
+# The certified-assets release the wallet installs on its frontend, pinned by its hash.
+!/canisters/wallet/assets-canister/*.wasm.gz
+# Meant's Candid compiler, packed by the UI's build and shipped with the default UI.
+!/canisters/wallet/frontend/meant.wasm.gz
+# The UI's bindings, generated from candid/wallet.did on every build, and its scratch.
+ui/src/generated/
+# The MCP server's bindings, generated the same way when its packages install.
+mcp/src/generated/
+ui/.build/

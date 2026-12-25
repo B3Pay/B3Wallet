@@ -1,0 +1,1 @@
+import{q as t}from"./chunk-5DTXTQYN.js";var a=t.rec(()=>t.variant({Int:t.int,Nat:t.nat,Blob:t.blob(),Text:t.text}));var c=t.rec(()=>t.service({icrc1_metadata:t.func([],[t.vec(t.tuple([t.text,a]))],"query")}));export{c as a};

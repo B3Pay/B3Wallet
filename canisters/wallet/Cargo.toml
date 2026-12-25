@@ -1,0 +1,33 @@
+[package]
+name = "wallet"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bitcoin.workspace = true
+candid.workspace = true
+ed25519-dalek.workspace = true
+# The guard model and its checks (decision 0012).
+guard = { path = "../../crates/guard" }
+ic-asset-certification.workspace = true
+ic-cdk.workspace = true
+ic-cdk-bitcoin-canister.workspace = true
+ic-http-certification.workspace = true
+ic-stable-structures.workspace = true
+icrc-ledger-types.workspace = true
+recovery = { path = "../../crates/recovery" }
+release = { path = "../../crates/release" }
+secp256k1.workspace = true
+sha2.workspace = true
+serde.workspace = true
+serde_bytes.workspace = true
+tiny-keccak.workspace = true
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+candid_parser.workspace = true
+proptest.workspace = true

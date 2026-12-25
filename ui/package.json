@@ -1,0 +1,51 @@
+{
+  "name": "b3wallet-ui",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.22.0"
+  },
+  "scripts": {
+    "gen": "meant gen ../candid/wallet.did candid/icrc1.did -o src/generated",
+    "build": "node build.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0",
+    "@ic-reactor/core": "4.3.0",
+    "@ic-reactor/react": "4.3.0",
+    "@icp-sdk/auth": "11.0.0",
+    "@icp-sdk/core": "6.1.1",
+    "@meantjs/cli": "0.5.1",
+    "@meantjs/consent": "0.8.0",
+    "@meantjs/format": "0.8.0",
+    "@meantjs/profile": "0.8.0",
+    "@meantjs/schema": "0.6.0",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "@tanstack/query-core": "5.104.5",
+    "@tanstack/react-query": "5.104.5",
+    "preact": "11.0.1",
+    "preact-render-to-string": "6.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "uqr": "0.1.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.13.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "jsqr": "1.4.0",
+    "prettier": "3.9.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0"
+  }
+}

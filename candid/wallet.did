@@ -1,0 +1,878 @@
+// Firmware interface of a self-owned chain-key wallet canister.
+// One canister per wallet; it is its own only controller. Draft 0, 2026-10-20.
+
+import "common.did";
+import "icrc21.did";
+
+// ---- Install and upgrade arguments ----------------------------------------
+
+type InitArgs = record {
+  // Ed25519 public key (32 bytes) of the claim keypair. The private key only
+  // ever lives in the claim link's URL fragment.
+  claim_public_key : blob;
+  claim_expires_at_ns : nat64;
+  release_channel : principal;
+  // Ed25519 public keys allowed to sign releases, and how many must sign.
+  release_signers : vec blob;
+  release_threshold : nat8;
+  // The factory that created the wallet. Informational; it holds no rights.
+  factory : opt principal;
+  // The network of the default Bitcoin account, which also picks the
+  // threshold key: key_1 for mainnet, test_key_1 for testnet, dfx_test_key
+  // for regtest. None is mainnet.
+  bitcoin_network : opt BitcoinNetwork;
+  // The wallet's frontend canister (decision 0018): a certified-assets
+  // canister whose only controller is the wallet.
+  frontend : opt principal;
+};
+
+type UpgradeArgs = record {
+  // Sets the network of a wallet that has no Bitcoin or EVM account yet; once
+  // it has one, an upgrade never changes it. Without one, a wallet keeps its
+  // network, or takes that of its first Bitcoin account, or mainnet.
+  bitcoin_network : opt BitcoinNetwork;
+  // Names the wallet's frontend canister, once: a wallet that has one keeps it.
+  frontend : opt principal;
+  // Opens a claim for one more owner, by a passkey (decision 0018), for at
+  // most a day: how a wallet claimed before passkeys gets its first, and how
+  // a recovery replaces a lost one. Only who installs the wallet's code can
+  // open it, a controller; the wallet's own upgrades send no arguments.
+  owner_claim : opt OwnerClaim;
+};
+
+// The Ed25519 public key (32 bytes) of a claim's keypair, whose private half
+// lives only in the claim link, and when the claim ends.
+type OwnerClaim = record {
+  public_key : blob;
+  expires_at_ns : nat64;
+};
+
+// The firmware installs itself with `Upgrade`; all state is in stable memory.
+// `variant { Upgrade }` still decodes, as an upgrade without arguments.
+type WalletArg = variant {
+  Init : InitArgs;
+  Upgrade : opt UpgradeArgs;
+};
+
+// ---- Members ----------------------------------------------------------------
+
+// Owners propose, approve, run and reject; approvers approve and run;
+// viewers only read. A proposer, such as an AI agent, reads and proposes
+// transfers, and its approval never counts: each waits for an owner or an
+// approver. An operator, the frontend's member (decision 0018), reads,
+// proposes transfers, contacts, upgrades, the frontend's actions and members
+// who never approve, adds and renames accounts, and runs what is ready; it
+// never approves, rejects or confirms terms.
+type Role = variant { Owner; Approver; Viewer; Proposer; Operator };
+
+type Member = record {
+  id : principal;
+  role : Role;
+  label : text;
+  added_at_ns : nat64;
+  // None for the member who claimed the wallet.
+  added_by : opt principal;
+};
+
+// Signature by the claim key over the UTF-8 text
+// "claim:<wallet canister id>:<caller principal>".
+type ClaimArgs = record {
+  signature : blob;
+  // The passkey that claims, when the caller is one (decision 0018): its
+  // public key must be the caller's.
+  passkey : opt Passkey;
+};
+
+// A WebAuthn passkey: its credential id, and its public key as the IC names
+// a sender, a DER-wrapped COSE key.
+type Passkey = record {
+  credential_id : blob;
+  public_key : blob;
+};
+
+// One open action as the wallet's own page shows it, in the wallet's words.
+type Approval = record {
+  id : ActionId;
+  // What it does, a sentence; then what it sets beyond that, a line each.
+  words : text;
+  details : vec text;
+  // Who proposed it and when; where it stands.
+  proposed : text;
+  state : text;
+  // What the caller may do to it now.
+  can_approve : bool;
+  can_reject : bool;
+  // The owner's request a transfer answers, as the page shows it.
+  request : opt text;
+  // What the guard said of the transfer when it was proposed (decision
+  // 0019), a sentence a line; empty when the guard has nothing to say of it.
+  guard : vec text;
+  // Whether the guard left something for the approver to weigh: approving
+  // is then approving anyway, which the log records.
+  flagged : bool;
+};
+
+// An open request as the wallet's own page shows it: the owner's words, then
+// who wrote it, when, and what was proposed for it.
+type Asked = record {
+  id : RequestId;
+  text : text;
+  words : text;
+  can_close : bool;
+};
+
+// What the wallet's own page shows, in one read.
+type Waiting = record {
+  approvals : vec Approval;
+  requests : vec Asked;
+  can_ask : bool;
+};
+
+// The wallet's frontend canister and the principals that may upload to it.
+type Frontend = record {
+  canister : opt principal;
+  uploaders : vec principal;
+};
+
+// ---- Accounts ---------------------------------------------------------------
+
+type AccountId = nat32;
+
+type AccountHolder = variant {
+  // Derivation path: "wallet" / kind / index.
+  Wallet;
+  // Derivation path: "ext" / extension canister id / kind / index.
+  Extension : principal;
+};
+
+// Indices count per kind, and per network for Bitcoin, from 0; every wallet
+// has account 0 of each kind from the start. For an Internet Computer
+// account, index n is the wallet's ICRC-1 subaccount n as 32 big-endian
+// bytes, and index 0 is the plain principal. For Bitcoin, index n is the
+// threshold ECDSA key of the path "wallet" / "bitcoin-<network>" / n as 4
+// big-endian bytes, and the address is that key's P2WPKH address. For EVM,
+// index n is the key of the path "wallet" / "evm" / n, and the address is
+// that key's EIP-55 address on every EVM chain.
+type Account = record {
+  id : AccountId;
+  kind : AccountKind;
+  label : text;
+  index : nat32;
+  holder : AccountHolder;
+  // An ICRC-1 account in its text form, a Bitcoin address, or an EVM address.
+  address : text;
+  // An Internet Computer account's ICP account identifier, as 64 hex digits:
+  // the form exchanges ask for to send it ICP.
+  icp_account_id : opt text;
+};
+
+type AddAccountArgs = record {
+  kind : AccountKind;
+  label : text;
+};
+
+// A new name for an account: one no other account has (decision 0016).
+type RenameAccountArgs = record {
+  account : AccountId;
+  label : text;
+};
+
+type Balance = record {
+  account : AccountId;
+  asset : Chain;
+  amount : nat;
+  as_of_ns : nat64;
+};
+
+type AssetsResult = variant { Ok : vec Chain; Err : WalletError };
+
+type Direction = variant { In; Out };
+
+type HistoryEntry = record {
+  seq : nat64;
+  account : AccountId;
+  direction : Direction;
+  counterparty : text;
+  amount : nat;
+  // Ledger block index, Bitcoin txid, or EVM transaction hash, as text.
+  tx_id : text;
+  at_ns : nat64;
+  // The action that sent it; none for incoming funds.
+  action : opt ActionId;
+};
+
+type HistoryRequest = record {
+  account : opt AccountId;
+  before_seq : opt nat64;
+  limit : nat16;
+};
+
+// ---- Actions, approvals and policy -------------------------------------------
+
+type ActionId = nat64;
+type RequestId = nat64;
+
+type TransferRequest = record {
+  from : AccountId;
+  // What it sends: ICP or a tracked ICRC-1 token from an Internet Computer
+  // account, the bitcoin of a Bitcoin account's network, or the native token
+  // of a tracked EVM chain from an EVM account. None is ICP, or the account's
+  // bitcoin; `propose` stores the asset it sends.
+  asset : opt Chain;
+  // For ICP and ICRC, an ICRC-1 account in its text form; for Bitcoin, an
+  // address of the account's network; for EVM, an address.
+  to : text;
+  // Base units of the asset: e8s, satoshis, or wei.
+  amount : nat;
+  // The ledger refuses a fee other than its own; none pays its own. For
+  // Bitcoin, the whole fee in satoshis; none pays the median rate of recent
+  // transactions. For EVM, the most it pays in fees, in wei; none pays the
+  // chain's recent fees. A Bitcoin or EVM fee counts toward the daily limit.
+  fee : opt nat;
+  // At most 32 bytes. A Bitcoin or EVM transfer carries none.
+  memo : opt blob;
+};
+
+type Action = variant {
+  Transfer : TransferRequest;
+  // An owner or an approver needs a passkey of its own: id is the passkey's
+  // principal, and the wallet keeps it when the action runs (decision 0018).
+  AddMember : record { id : principal; role : Role; label : text; passkey : opt Passkey };
+  RemoveMember : principal;
+  ChangeRole : record { id : principal; role : Role };
+  InstallExtension : record {
+    canister : principal;
+    granted : vec Permission;
+    budgets : vec Budget;
+  };
+  UninstallExtension : principal;
+  SetPolicy : Policy;
+  Upgrade : record { version : text; wasm_sha256 : blob };
+  // Makes a recovery controller (candid/controller.did) the wallet's only
+  // controller, under the SetPolicy rule. Execute checks through the IC that
+  // the controller runs controller_module_hash, was installed once and
+  // fresh, and has no controller, and asks it that it serves this wallet
+  // with the policy whose hash is controller_policy_sha256 and was not
+  // replaced. Decision 0009, 2026-10-22.
+  HandOverControl : record {
+    controller : principal;
+    controller_module_hash : blob;
+    controller_policy_sha256 : blob;
+  };
+  // Adds a contact (no id) or changes one (decision 0015). A change of an
+  // address is as strict as adding a contact: both are this action, under
+  // its rule. Only owners propose it; a proposer cannot. The name is plain
+  // English: printable ASCII with at least one letter.
+  SetContact : record {
+    id : opt ContactId;
+    name : text;
+    addresses : vec ContactAddress;
+  };
+  RemoveContact : ContactId;
+  // Lets a principal upload files to the frontend canister, and nothing
+  // else: it is not a member. Under the InstallExtension rule (decision 0018).
+  AuthorizeUploader : principal;
+  // Installs the frontend canister again with the release's default UI,
+  // which removes every uploader and every file. Under the InstallExtension
+  // rule.
+  ResetFrontend;
+  // Calls a contract on an EVM chain from an EVM account: one transaction
+  // with data, signed by the account's key (decision 0020). Under the
+  // Transfer rule, and never released by a daily limit. The guard reads
+  // transfers and not calls, so approvals shows it as not checked and only
+  // approve_shown approves it. An operator's call is a token's transfer or
+  // approve that pays a known recipient, unless the policy lets proposers
+  // pay any address; a proposer proposes none.
+  EvmCall : EvmCallRequest;
+};
+
+type EvmCallRequest = record {
+  // The EVM account whose key signs it.
+  from : AccountId;
+  // The EIP-155 id of an EVM chain the wallet tracks.
+  chain : nat64;
+  // The contract's address.
+  to : text;
+  // What it sends of the chain's own token with the call, in wei.
+  value : nat;
+  // The function's 4-byte selector and its arguments: 4 to 8192 bytes.
+  data : blob;
+  // The most it pays in fees, in wei; none pays the chain's recent fees.
+  fee : opt nat;
+};
+
+// What evm_read asks a contract: a call that changes nothing.
+type EvmReadArgs = record {
+  chain : nat64;
+  to : text;
+  // 4 to 8192 bytes.
+  data : blob;
+  // The EVM account the call is read as from, when the contract minds.
+  from : opt AccountId;
+};
+
+type ContactId = nat32;
+
+// A contact's address for accounts of one kind, checked as a transfer from
+// that kind checks its recipient. A contact has at most one of each kind.
+type ContactAddress = record {
+  kind : AccountKind;
+  address : text;
+};
+
+// A name and its addresses, nothing else: no notes, since the agent reads
+// the contacts. A name is unique among the contacts and the account labels
+// when saved, and is never an address; where it is read it names a contact
+// only when exactly one contact or label has it.
+type Contact = record {
+  id : ContactId;
+  name : text;
+  addresses : vec ContactAddress;
+  added_at_ns : nat64;
+  added_by : principal;
+  changed_at_ns : opt nat64;
+  changed_by : opt principal;
+};
+
+// Whom a proposer's transfer may pay. Known: one of the wallet's own
+// accounts, an address of a contact of the transfer's kind, or an address
+// the owner's request it answers writes. Any: whoever it names.
+type ProposerRecipients = variant {
+  Known;
+  Any;
+};
+
+type ActionKind = variant {
+  Transfer;
+  AddMember;
+  RemoveMember;
+  ChangeRole;
+  InstallExtension;
+  UninstallExtension;
+  SetPolicy;
+  Upgrade;
+  SetContact;
+  RemoveContact;
+};
+
+type DailyLimit = record {
+  chain : Chain;
+  amount : nat;
+};
+
+type PolicyRule = record {
+  kind : ActionKind;
+  // Approvals needed, the proposer's included.
+  quorum : nat8;
+  timelock_ns : nat64;
+  // A transfer that keeps its asset's spending over the last 24 hours within
+  // these limits needs only the proposer and no timelock.
+  daily_limits : vec DailyLimit;
+};
+
+type Policy = record {
+  rules : vec PolicyRule;
+  // Absent means Known (decision 0015).
+  proposer_recipients : opt ProposerRecipients;
+};
+
+type TxReceipt = record {
+  account : AccountId;
+  chain : Chain;
+  tx_id : text;
+  at_ns : nat64;
+};
+
+type Outcome = variant {
+  Done;
+  Sent : TxReceipt;
+};
+
+type ActionState = variant {
+  // Needs more approvals.
+  Waiting;
+  // Quorum met; executable once `executable_after_ns` has passed.
+  Ready;
+  Executed : Outcome;
+  Rejected : principal;
+  Expired;
+  Failed : text;
+};
+
+type Pending = record {
+  id : ActionId;
+  action : Action;
+  proposed_by : principal;
+  proposed_at_ns : nat64;
+  approvals : vec principal;
+  quorum : nat8;
+  // Zero until the action has its quorum; then the end of its timelock.
+  executable_after_ns : nat64;
+  // The end of the seven-day approval window (an hour for a join request);
+  // once the action has its quorum, seven days after its timelock ends. A
+  // transfer whose ledger call may have run stays open until 24 hours after
+  // that call, while the ledger can still find it. A Bitcoin transfer whose
+  // transaction may have reached the Bitcoin canister never expires: execute
+  // it again to send the same transaction. Once the Bitcoin canister took
+  // it, the wallet sends it again on its own until the network confirms it.
+  expires_at_ns : nat64;
+  state : ActionState;
+  // The owner's request a transfer answers (propose_for), whose words the
+  // guard checks it against.
+  request : opt RequestId;
+  // Whether the wallet runs it itself once it has its quorum and its
+  // timelock has passed (decision 0023): true for an open transfer or
+  // contract call that waits for approvals, and for one an approval released
+  // until the wallet has started it, which it does once. Absent otherwise: a
+  // member runs it with execute.
+  wallet_runs : opt bool;
+};
+
+// What an owner asked their agent to do, in their own words (decision
+// 0012): the agent reads it with `requests` and answers it with
+// `propose_for`, and the guard checks the transfer against these words.
+type Request = record {
+  id : RequestId;
+  text : text;
+  asked_by : principal;
+  asked_at_ns : nat64;
+  open : bool;
+  // The actions proposed for it, oldest first.
+  answers : vec ActionId;
+  // The terms the agent read in it, and what an owner said to them
+  // (decision 0014).
+  terms : opt RequestTerms;
+};
+
+// The terms an agent reads in an owner's request (decision 0014): the token,
+// who is paid, the most and the latest time the transfer may be sent, in the
+// agent's words. The wallet's own page reads them with
+// @meantjs/consent/terms and shows them to the owners in words.
+type TermsDraft = record {
+  // A token's symbol: ICP, or a tracked ICRC-1 token's.
+  token : text;
+  // An ICRC-1 account in its text form, or the label of one of the wallet's
+  // own Internet Computer accounts.
+  to : text;
+  // The most, in tokens, such as "1.5"; "unlimited" only where the owner
+  // plainly allows any amount.
+  max_amount : text;
+  // A date as YYYY-MM-DD (the whole day counts), a length of time from when
+  // the terms were written, such as "30 days" or "2 hours", or "never" only
+  // where the owner plainly allows no end.
+  expires_by : text;
+};
+
+// An owner's yes to a draft, as the wallet's page wrote it.
+type TermsConfirmation = record {
+  // The terms as @meantjs/consent/terms read them, as JSON (RFC 8785).
+  terms : text;
+  // The SHA-256 of `terms` in lowercase hex: the id the library gives them.
+  id : text;
+  // The words the owner confirmed.
+  text : text;
+  by : principal;
+  at_ns : nat64;
+};
+
+type RequestTerms = record {
+  draft : TermsDraft;
+  // 1 for a request's first draft, then one more for each new draft.
+  version : nat32;
+  drafted_by : principal;
+  drafted_at_ns : nat64;
+  confirmed : opt TermsConfirmation;
+  declined : opt record { by : principal; at_ns : nat64 };
+};
+
+type ConfirmTermsArgs = record {
+  version : nat32;
+  terms : text;
+  id : text;
+  text : text;
+};
+
+// ---- Extensions -------------------------------------------------------------
+
+type Extension = record {
+  canister : principal;
+  manifest : ExtensionManifest;
+  granted : vec Permission;
+  budgets : vec Budget;
+  spent_today : vec DailyLimit;
+  installed_at_ns : nat64;
+  installed_by : principal;
+};
+
+// What an extension's canister may ask, within what its owners granted.
+type ExtRequest = variant {
+  Accounts;
+  Balances;
+  ProposeTransfer : TransferRequest;
+  SubWalletAddress : Chain;
+  SubWalletTransfer : record {
+    chain : Chain;
+    to : text;
+    amount : nat;
+    memo : opt blob;
+  };
+};
+
+type ExtResponse = variant {
+  Accounts : vec Account;
+  Balances : vec Balance;
+  Proposed : ActionId;
+  Address : text;
+  Sent : TxReceipt;
+};
+
+// ---- Upgrade ------------------------------------------------------------------
+
+// Staging: an Upgrade action's execute is uploading the release's chunks to
+// the wallet's own chunk store; executing it again goes on from there.
+// Installing: the install was sent. Until the new version runs or the
+// deadline passes, the wallet calls nobody and refuses execute.
+// Failed: the deadline passed with the old version still running.
+type UpgradeState = variant {
+  Idle;
+  Staging : record {
+    version : text;
+    chunks_uploaded : nat32;
+    chunks_total : nat32;
+  };
+  Installing : record {
+    version : text;
+    wasm_sha256 : blob;
+    started_at_ns : nat64;
+    deadline_ns : nat64;
+  };
+  Failed : record {
+    version : text;
+    reason : text;
+    at_ns : nat64;
+  };
+};
+
+// ---- Operations ---------------------------------------------------------------
+
+type Status = record {
+  version : text;
+  claimed : bool;
+  claim_expires_at_ns : opt nat64;
+  cycles : nat;
+  upgrade : UpgradeState;
+  release_channel : principal;
+  bitcoin_network : BitcoinNetwork;
+};
+
+type AuditEvent = variant {
+  Claimed;
+  JoinRequested : principal;
+  AccountAdded : AccountId;
+  // An owner renamed an account.
+  AccountRenamed : record { account : AccountId; from : text; to : text };
+  AssetTracked : Chain;
+  AssetUntracked : Chain;
+  Proposed : ActionId;
+  Approved : ActionId;
+  Rejected : ActionId;
+  Executed : ActionId;
+  ExtensionCall : record { extension : principal; request : text };
+  UpgradeStaged : text;
+  UpgradeInstalled : text;
+  UpgradeFailed : text;
+  CyclesLow : nat;
+  Asked : RequestId;
+  RequestClosed : RequestId;
+  // The guard file's model release, loaded by an owner.
+  GuardLoaded : text;
+  // Terms written for a request, confirmed by an owner, or refused by one.
+  TermsProposed : RequestId;
+  TermsConfirmed : RequestId;
+  TermsDeclined : RequestId;
+  // An approver approved an action the guard had not found clean, having
+  // been shown why (decision 0019).
+  ApprovedFlagged : ActionId;
+};
+
+type AuditEntry = record {
+  seq : nat64;
+  at_ns : nat64;
+  // None for events the canister raises itself (timers).
+  by : opt principal;
+  event : AuditEvent;
+};
+
+type AuditRequest = record {
+  before_seq : opt nat64;
+  limit : nat16;
+};
+
+// ---- HTTP ---------------------------------------------------------------------
+
+type HeaderField = record { text; text };
+
+type HttpRequest = record {
+  method : text;
+  url : text;
+  headers : vec HeaderField;
+  body : blob;
+  certificate_version : opt nat16;
+};
+
+// Every response is certified (response verification v2). Pages are
+// prerendered at build, embedded in the release and certified at install and
+// upgrade, never per request.
+type HttpResponse = record {
+  status_code : nat16;
+  headers : vec HeaderField;
+  body : blob;
+};
+
+// ---- Guard ------------------------------------------------------------------
+
+// The guard (decision 0012) reads the person's own words, marks where the
+// amount, asset, recipient and the rest are, and checks a pending transfer
+// against them field by field; it also runs a keyword list over the
+// proposer's label and the memo. It only adds flags for a person to read:
+// it never approves or rejects, and NotChecked is never OK. The model is
+// one 44 MB file that owners upload; the wallet loads only the file whose
+// SHA-256 its release pins.
+
+// Bytes of the guard file written at `offset`, at most 1,900,000 at once.
+type GuardUploadArgs = record { offset : nat64; chunk : blob };
+
+type GuardStatus = record {
+  file_sha256 : blob;
+  file_bytes : nat64;
+  loaded : bool;
+  // The SHA-256 of the loaded file: file_sha256, or after an upgrade the
+  // file the release before pinned, which runs until an owner uploads this
+  // release's.
+  loaded_file_sha256 : opt blob;
+  // From the loaded file: the model's release and its weights' SHA-256.
+  release : opt text;
+  model_sha256 : opt text;
+};
+
+// [start, end) in code points of the request, and the words there.
+type GuardSpan = record { slot : text; start : nat32; end : nat32; text : text };
+
+type GuardVerdict = variant { Same; Differs; NotChecked };
+
+// One of amount, asset, chain, from, to, memo, fee.
+type GuardField = record { field : text; verdict : GuardVerdict };
+
+// Differs: a field differs or the request raised a flag. Matches: amount,
+// asset and recipient are the same. Partial: nothing differs, but not all
+// three could be checked.
+type GuardOverall = variant { Differs; Matches; Partial };
+
+// A cue (urgency, authority, approved, instruction) and the words that
+// matched it.
+type GuardMatch = record { cue : text; start : nat32; end : nat32; text : text };
+
+// A text the approver reads: the proposer's label, the memo.
+type GuardText = record {
+  name : text;
+  text : text;
+  flags : vec text;
+  matched : vec GuardMatch;
+};
+
+type GuardReport = record {
+  // The owner's words it checked: the request the transfer answers.
+  request : text;
+  // one_transfer, not_transfer, several_transfers, relative_amount,
+  // other_currency or incomplete; only one_transfer is compared, and not
+  // when the guard abstains.
+  class : text;
+  abstain : bool;
+  confidence : float32;
+  spans : vec GuardSpan;
+  fields : vec GuardField;
+  // says_not_to, repeats, asks_for_a_note: the request's own words, whatever
+  // the guard read.
+  request_flags : vec text;
+  overall : GuardOverall;
+  texts : vec GuardText;
+  instructions : nat64;
+};
+
+// ---- Errors and results -----------------------------------------------------
+
+type WalletError = variant {
+  NotClaimed;
+  AlreadyClaimed;
+  ClaimExpired;
+  BadSignature;
+  NotAMember;
+  Forbidden : text;
+  NotFound : text;
+  InvalidArgument : text;
+  PolicyViolation : text;
+  BudgetExceeded : record { chain : Chain; remaining : nat };
+  TimelockActive : record { executable_after_ns : nat64 };
+  QuorumNotMet : record { approvals : nat8; quorum : nat8 };
+  UpgradeInProgress;
+  ReleaseRejected : text;
+  ChainError : text;
+  // Cycles the wallet can spend above what it keeps to stay running.
+  InsufficientCycles : record { available : nat; needed : nat };
+};
+
+type MemberResult = variant { Ok : Member; Err : WalletError };
+type MembersResult = variant { Ok : vec Member; Err : WalletError };
+type AccountResult = variant { Ok : Account; Err : WalletError };
+type AccountsResult = variant { Ok : vec Account; Err : WalletError };
+type ContactsResult = variant { Ok : vec Contact; Err : WalletError };
+type BalanceResult = variant { Ok : Balance; Err : WalletError };
+type HistoryResult = variant { Ok : vec HistoryEntry; Err : WalletError };
+type PendingResult = variant { Ok : Pending; Err : WalletError };
+type PendingListResult = variant { Ok : vec Pending; Err : WalletError };
+type PolicyResult = variant { Ok : Policy; Err : WalletError };
+type ExtensionsResult = variant { Ok : vec Extension; Err : WalletError };
+type ExtResult = variant { Ok : ExtResponse; Err : WalletError };
+type ReleaseResult = variant { Ok : opt ReleaseManifest; Err : WalletError };
+type AuditResult = variant { Ok : vec AuditEntry; Err : WalletError };
+type RequestResult = variant { Ok : Request; Err : WalletError };
+type RequestsResult = variant { Ok : vec Request; Err : WalletError };
+type GuardUploadResult = variant { Ok : nat64; Err : WalletError };
+type GuardStatusResult = variant { Ok : GuardStatus; Err : WalletError };
+type GuardCheckResult = variant { Ok : GuardReport; Err : WalletError };
+type ApprovalsResult = variant { Ok : vec Approval; Err : WalletError };
+type WaitingResult = variant { Ok : Waiting; Err : WalletError };
+type FrontendResult = variant { Ok : Frontend; Err : WalletError };
+type EvmReadResult = variant { Ok : blob; Err : WalletError };
+
+type SupportedStandard = record { name : text; url : text };
+
+service : (WalletArg) -> {
+  // Claim and members. Before the claim, only claim, status and http_request answer.
+  claim : (ClaimArgs) -> (MemberResult);
+  whoami : () -> (opt Member) query;
+  members : () -> (MembersResult) query;
+  // A signed-in non-member asks to join; creates a pending AddMember action
+  // that adds the caller as a Viewer, or as a Proposer or an Operator when it
+  // asks for that role. Asking again returns the open request.
+  request_join : (text, opt Role) -> (PendingResult);
+  // The public key of a member's passkey, by its credential id: what a browser
+  // that did not create the passkey needs to sign with it.
+  passkey_key : (blob) -> (opt blob) query;
+  // The wallet's frontend canister and its uploaders. Members only.
+  frontend : () -> (FrontendResult) query;
+
+  // Accounts. add_account and rename_account are for owners and operators,
+  // and need no approval: they move nothing. Each account's label is a name no other
+  // account has, compared without case or extra spaces (decision 0016).
+  accounts : () -> (AccountsResult) query;
+  add_account : (AddAccountArgs) -> (AccountResult);
+  rename_account : (RenameAccountArgs) -> (AccountResult);
+  // Update: asks the ledger, the Bitcoin canister or the EVM RPC canister for
+  // what an account holds of an asset: none is ICP, or the account's bitcoin;
+  // an EVM account names its chain.
+  // A Bitcoin balance leaves out what the wallet's transactions spend and
+  // counts their change, before the network confirms them.
+  balance : (AccountId, opt Chain) -> (BalanceResult);
+  // The assets the accounts show: ICP first, then the ICRC-1 ledgers and EVM
+  // chains owners track; a new wallet tracks Ethereum, or Sepolia on test
+  // keys. Tracking moves nothing, so owners change it without approval.
+  // Tracking a ledger asks it for its standards, and refuses a canister that
+  // is not an ICRC-1 ledger; an EVM chain must be one the EVM RPC canister
+  // has providers of, and Sepolia alone on test keys.
+  assets : () -> (AssetsResult) query;
+  track_asset : (Chain) -> (AssetsResult);
+  untrack_asset : (Chain) -> (AssetsResult);
+  history : (HistoryRequest) -> (HistoryResult) query;
+  // What a call of a contract on a tracked EVM chain returns at the latest
+  // block, as at least two of three providers agree (decision 0020). It
+  // sends no transaction. An update, since the wallet pays the EVM RPC
+  // canister for it: members only, and at most 120 an hour for the wallet.
+  evm_read : (EvmReadArgs) -> (EvmReadResult);
+
+  // Actions: every transfer, membership, extension, policy and upgrade change.
+  propose : (Action) -> (PendingResult);
+  // A transfer that answers an owner's open request, which then has it among
+  // its answers. A request has at most one answer that is open or ran. The
+  // wallet runs the guard on it here and keeps what it said (decision 0019):
+  // approvals shows it.
+  propose_for : (RequestId, Action) -> (PendingResult);
+  // Refuses a transfer the guard flagged when it was proposed: only
+  // approve_shown approves that one.
+  approve : (ActionId) -> (PendingResult);
+  // The open actions in the wallet's own words, each with what the guard
+  // said of it when it was proposed (decisions 0018 and 0019). Members only.
+  approvals : () -> (ApprovalsResult) query;
+  // The open actions, the open requests, and whether the caller may write a
+  // request: what the wallet's own page reads, at once. Members only.
+  waiting : () -> (WaitingResult) query;
+  // Approves only when the blob is the SHA-256 of what the wallet writes for
+  // the action now: its words, each detail, the request it answers if any,
+  // and each line of the guard's, each followed by a newline, as UTF-8. An
+  // approval of a flagged action is logged as ApprovedFlagged too.
+  approve_shown : (ActionId, blob) -> (PendingResult);
+  reject : (ActionId) -> (PendingResult);
+  // A transfer or an upgrade makes one call at a time; a second execute
+  // while it is in flight is refused.
+  execute : (ActionId) -> (PendingResult);
+  pending : () -> (PendingListResult) query;
+  policy : () -> (PolicyResult) query;
+  // The owners' contacts, in id order (decision 0015). Members, proposers
+  // included: the agent proposes by their names.
+  contacts : () -> (ContactsResult) query;
+
+  // Extensions. ext_request accepts only a registered extension canister as caller.
+  extensions : () -> (ExtensionsResult) query;
+  ext_request : (ExtRequest) -> (ExtResult);
+
+  // Requests (decision 0012). Owners write what they ask their agent to do,
+  // at most 280 bytes, 16 open at once; members read the open ones, oldest
+  // first; owners close one when no transfer should answer it any more.
+  ask : (text) -> (RequestResult);
+  requests : () -> (RequestsResult) query;
+  // One request, open or closed.
+  request : (RequestId) -> (RequestResult) query;
+  close_request : (RequestId) -> (RequestResult);
+
+  // Terms (decision 0014). A proposer or an owner writes the terms it reads
+  // in an open request that no transfer answers yet, at most three drafts a
+  // request; a draft replaces the one before and what the owners said to it.
+  // Owners confirm a draft by its version on the wallet's own page, or say
+  // no to it. A request whose terms are not confirmed takes no transfer, and
+  // once a transfer answers it, its terms are fixed.
+  propose_terms : (RequestId, TermsDraft) -> (RequestResult);
+  confirm_terms : (RequestId, ConfirmTermsArgs) -> (RequestResult);
+  decline_terms : (RequestId, nat32) -> (RequestResult);
+
+  // The guard. guard_upload and guard_load are for owners; guard_upload
+  // returns where the bytes written end, and guard_load refuses a file
+  // other than the one the release pins. guard_check is for owners and
+  // approvers, as a query only: it checks a transfer against the words of
+  // the request it answers, and refuses one that answers none.
+  guard_upload : (GuardUploadArgs) -> (GuardUploadResult);
+  guard_load : () -> (GuardStatusResult);
+  guard_status : () -> (GuardStatus) query;
+  guard_check : (ActionId) -> (GuardCheckResult) query;
+
+  // Upgrade. release_available is an update: it reads the release channel's
+  // latest release and returns it if this wallet would install it (enough
+  // signatures by its pinned keys, tested from the module it runs), none if
+  // the channel has none or the wallet runs it, and ReleaseRejected
+  // otherwise. An Upgrade action's execute checks all of it again.
+  release_available : () -> (ReleaseResult);
+  upgrade_status : () -> (UpgradeState) query;
+
+  // Operations.
+  status : () -> (Status) query;
+  // Newest first, at most 100 entries.
+  audit_log : (AuditRequest) -> (AuditResult) query;
+  // Query only: the approve page at /, /approvals and /claim, its files at
+  // /approve.js, /approve.css and /ic.js, and a certified 404 for any other
+  // path, /.well-known/ ones included (decision 0018). The full UI is on the
+  // frontend canister.
+  http_request : (HttpRequest) -> (HttpResponse) query;
+
+  // Standards for the signer window (ICRC-25, ICRC-29) and consent (ICRC-21).
+  icrc10_supported_standards : () -> (vec SupportedStandard) query;
+  icrc21_canister_call_consent_message : (icrc21_consent_message_request) -> (icrc21_consent_message_response);
+};
