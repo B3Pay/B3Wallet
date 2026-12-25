@@ -34,8 +34,9 @@ env:
   NODE_SHA256: 9aa8e9d2298ab68c600bd6fb86a6c13bce11a4eca1ba9b39d79fa021755d7c37
   # The guard's comparison tests read the case files of crates/guard/tests/data
   # and fail without one. The public copy of this repository leaves them out
-  # (.gitattributes), so there a test without its file is skipped.
-  GUARD_FIXTURES: ${{ github.repository == 'B3Pay/B3Wallet' && 'optional' || 'required' }}
+  # (.gitattributes), so in it and in its forks, which are public too, a test
+  # without its file is skipped. A private repository is the working one.
+  GUARD_FIXTURES: ${{ github.event.repository.private && 'required' || 'optional' }}
 
 jobs:
   # The wallet embeds its approve page's SDK, canisters/wallet/pages/ic.js,
@@ -165,11 +166,21 @@ jobs:
       # before. It builds in its own target directory: both builds write
       # wallet.wasm under the same name, and a shared directory can leave one
       # release's Wasm where the other's should be.
+      #
+      # A commit that holds no wallet is no release of it: the public
+      # repository held other code until this wallet replaced it. The upgrade
+      # tests then start from this commit's own build, as they do on a pull
+      # request that leaves the wallet as it is.
       - name: Build the previous release's Wasm
         env:
           PREVIOUS: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           git worktree add --detach "${RUNNER_TEMP}/previous" "${PREVIOUS}"
+          if [ ! -f "${RUNNER_TEMP}/previous/canisters/wallet/Cargo.toml" ]; then
+            echo "::notice::${PREVIOUS} holds no wallet, so the upgrade tests start from this commit's own build."
+            git worktree remove --force "${RUNNER_TEMP}/previous"
+            git worktree add --detach "${RUNNER_TEMP}/previous" HEAD
+          fi
           cargo build --manifest-path "${RUNNER_TEMP}/previous/Cargo.toml" \
             --target-dir "${RUNNER_TEMP}/previous-target" \
             -p wallet --target wasm32-unknown-unknown --release --locked
