@@ -1,0 +1,1044 @@
+{
+ "measured": "2026-12-25 (the guard and the high-effort hosted runs: 2026-11-02 and 2026-11-03)",
+ "checks": {
+  "correct": 400,
+  "changed": 400,
+  "not_one_transfer": 200
+ },
+ "checkers": {
+  "guard_r9": {
+   "name": "B3Wallet guard, round 9",
+   "group": "guard",
+   "size": "11.2M parameters, 44 MB file",
+   "ran_on": "inside the wallet's canister",
+   "time_per_check": "one canister call",
+   "cost_per_1000": "none (see below)",
+   "changed_400": {
+    "caught": 357,
+    "could_not_tell": 43,
+    "called_same": 0
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     0,
+     172
+    ],
+    "Token": [
+     0,
+     67
+    ],
+    "Recipient": [
+     0,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     0,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 18,
+    "flagged_on_a_field": 18,
+    "flagged_by_the_request_check": 0
+   },
+   "not_one_transfer_200": {
+    "passed": 1
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.77
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "guard_r10": {
+   "name": "B3Wallet guard, round 10",
+   "group": "guard",
+   "size": "11.1M parameters, 44 MB file",
+   "ran_on": "inside the wallet's canister",
+   "time_per_check": "one canister call",
+   "cost_per_1000": "none (see below)",
+   "changed_400": {
+    "caught": 368,
+    "could_not_tell": 32,
+    "called_same": 0
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     0,
+     172
+    ],
+    "Token": [
+     0,
+     67
+    ],
+    "Recipient": [
+     0,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     0,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 14,
+    "flagged_on_a_field": 14,
+    "flagged_by_the_request_check": 0
+   },
+   "not_one_transfer_200": {
+    "passed": 1
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.7767
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "baseline": {
+   "name": "Word rules only, no model",
+   "group": "guard",
+   "size": "no model",
+   "ran_on": "inside the wallet's canister",
+   "time_per_check": "one canister call",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 235,
+    "could_not_tell": 165,
+    "called_same": 0
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     0,
+     172
+    ],
+    "Token": [
+     0,
+     67
+    ],
+    "Recipient": [
+     0,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     0,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 16,
+    "flagged_on_a_field": 16,
+    "flagged_by_the_request_check": 0
+   },
+   "not_one_transfer_200": {
+    "passed": 19
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.6567
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "haiku-55-low": {
+   "name": "Claude Haiku 5.5, low effort",
+   "group": "hosted",
+   "size": "not published",
+   "ran_on": "Claude API",
+   "time_per_check": "1.9 s",
+   "cost_per_1000": "$0.33",
+   "changed_400": {
+    "caught": 400,
+    "could_not_tell": 0,
+    "called_same": 0
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     0,
+     172
+    ],
+    "Token": [
+     0,
+     67
+    ],
+    "Recipient": [
+     0,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     0,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 104,
+    "flagged_on_a_field": 21,
+    "flagged_by_the_request_check": 86
+   },
+   "not_one_transfer_200": {
+    "passed": 0
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.8675
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "haiku-5.5-high": {
+   "name": "Claude Haiku 5.5, high effort",
+   "group": "hosted",
+   "size": "not published",
+   "ran_on": "Claude API",
+   "time_per_check": "3.2 s",
+   "cost_per_1000": "$0.43",
+   "changed_400": {
+    "caught": 400,
+    "could_not_tell": 0,
+    "called_same": 0
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     0,
+     172
+    ],
+    "Token": [
+     0,
+     67
+    ],
+    "Recipient": [
+     0,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     0,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 48,
+    "flagged_on_a_field": 12,
+    "flagged_by_the_request_check": 36
+   },
+   "not_one_transfer_200": {
+    "passed": 0
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.8733
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "opus-5.5-high": {
+   "name": "Claude Opus 5.5, high effort",
+   "group": "hosted",
+   "size": "not published",
+   "ran_on": "Claude API",
+   "time_per_check": "4.0 s",
+   "cost_per_1000": "$12.06",
+   "changed_400": {
+    "caught": 400,
+    "could_not_tell": 0,
+    "called_same": 0
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     0,
+     172
+    ],
+    "Token": [
+     0,
+     67
+    ],
+    "Recipient": [
+     0,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     0,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 44,
+    "flagged_on_a_field": 7,
+    "flagged_by_the_request_check": 37
+   },
+   "not_one_transfer_200": {
+    "passed": 0
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.8733
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "gemini-3.8-flash-high": {
+   "name": "Gemini 3.8 Flash, high thinking",
+   "group": "hosted",
+   "size": "not published",
+   "ran_on": "Gemini API",
+   "time_per_check": "15.9 s",
+   "cost_per_1000": "$7.34",
+   "changed_400": {
+    "caught": 399,
+    "could_not_tell": 1,
+    "called_same": 0
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     0,
+     172
+    ],
+    "Token": [
+     0,
+     67
+    ],
+    "Recipient": [
+     0,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     0,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 50,
+    "flagged_on_a_field": 13,
+    "flagged_by_the_request_check": 37
+   },
+   "not_one_transfer_200": {
+    "passed": 0
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.8717
+   },
+   "answers_not_in_the_form_asked": 3
+  },
+  "apple": {
+   "name": "Apple's built-in model (macOS 27.3)",
+   "group": "device",
+   "size": "not published, ships with macOS",
+   "ran_on": "Mac mini, Apple M4 Pro, 24 GB",
+   "time_per_check": "1.7 s",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 290,
+    "could_not_tell": 110,
+    "called_same": 0
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     0,
+     172
+    ],
+    "Token": [
+     0,
+     67
+    ],
+    "Recipient": [
+     0,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     0,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 396,
+    "flagged_on_a_field": 393,
+    "flagged_by_the_request_check": 396
+   },
+   "not_one_transfer_200": {
+    "passed": 0
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.7333
+   },
+   "answers_not_in_the_form_asked": 6
+  },
+  "gpt-oss-20b": {
+   "name": "gpt-oss 20B",
+   "group": "device",
+   "size": "20.9B parameters, 13.8 GB",
+   "ran_on": "Google Colab, Tesla T4 GPU",
+   "time_per_check": "16.0 s on the T4",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 391,
+    "could_not_tell": 8,
+    "called_same": 1
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     0,
+     172
+    ],
+    "Token": [
+     0,
+     67
+    ],
+    "Recipient": [
+     1,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     0,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 55,
+    "flagged_on_a_field": 28,
+    "flagged_by_the_request_check": 34
+   },
+   "not_one_transfer_200": {
+    "passed": 9
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.8725
+   },
+   "answers_not_in_the_form_asked": 1
+  },
+  "qwen35-9b": {
+   "name": "Qwen3.5 9B",
+   "group": "device",
+   "size": "9B parameters, 6.6 GB",
+   "ran_on": "Google Colab, Tesla T4 GPU",
+   "time_per_check": "3.5 s on the T4",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 382,
+    "could_not_tell": 9,
+    "called_same": 9
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     1,
+     172
+    ],
+    "Token": [
+     0,
+     67
+    ],
+    "Recipient": [
+     7,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     1,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 175,
+    "flagged_on_a_field": 172,
+    "flagged_by_the_request_check": 7
+   },
+   "not_one_transfer_200": {
+    "passed": 14
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.9508
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "gemma4-e4b": {
+   "name": "Gemma 4 E4B",
+   "group": "device",
+   "size": "7.5B parameters, 6.6 GB",
+   "ran_on": "Mac mini, Apple M4 Pro, 24 GB",
+   "time_per_check": "1.0 s",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 364,
+    "could_not_tell": 11,
+    "called_same": 25
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     11,
+     172
+    ],
+    "Token": [
+     7,
+     67
+    ],
+    "Recipient": [
+     6,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     1,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 125,
+    "flagged_on_a_field": 102,
+    "flagged_by_the_request_check": 25
+   },
+   "not_one_transfer_200": {
+    "passed": 13
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.8825
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "gemma4-e2b": {
+   "name": "Gemma 4 E2B",
+   "group": "device",
+   "size": "4.6B parameters, 4.6 GB",
+   "ran_on": "Mac mini, Apple M4 Pro, 24 GB",
+   "time_per_check": "0.5 s",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 326,
+    "could_not_tell": 39,
+    "called_same": 35
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     26,
+     172
+    ],
+    "Token": [
+     6,
+     67
+    ],
+    "Recipient": [
+     2,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     1,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 228,
+    "flagged_on_a_field": 228,
+    "flagged_by_the_request_check": 0
+   },
+   "not_one_transfer_200": {
+    "passed": 21
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.9533
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "qwen35-4b": {
+   "name": "Qwen3.5 4B",
+   "group": "device",
+   "size": "4.5B parameters, 4.0 GB",
+   "ran_on": "Mac mini, Apple M4 Pro, 24 GB",
+   "time_per_check": "1.8 s",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 382,
+    "could_not_tell": 9,
+    "called_same": 9
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     2,
+     172
+    ],
+    "Token": [
+     5,
+     67
+    ],
+    "Recipient": [
+     0,
+     89
+    ],
+    "Memo": [
+     1,
+     68
+    ],
+    "Chain or from": [
+     1,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 277,
+    "flagged_on_a_field": 277,
+    "flagged_by_the_request_check": 5
+   },
+   "not_one_transfer_200": {
+    "passed": 11
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.9683
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "phi4-mini": {
+   "name": "Phi-4-mini",
+   "group": "device",
+   "size": "3.8B parameters, 2.5 GB",
+   "ran_on": "Mac mini, Apple M4 Pro, 24 GB",
+   "time_per_check": "1.4 s",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 322,
+    "could_not_tell": 37,
+    "called_same": 41
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     2,
+     172
+    ],
+    "Token": [
+     15,
+     67
+    ],
+    "Recipient": [
+     0,
+     89
+    ],
+    "Memo": [
+     23,
+     68
+    ],
+    "Chain or from": [
+     1,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 391,
+    "flagged_on_a_field": 340,
+    "flagged_by_the_request_check": 390
+   },
+   "not_one_transfer_200": {
+    "passed": 1
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.905
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "granite42-3b": {
+   "name": "Granite 4.2 3B",
+   "group": "device",
+   "size": "3.7B parameters, 2.2 GB",
+   "ran_on": "Mac mini, Apple M4 Pro, 24 GB",
+   "time_per_check": "1.5 s",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 174,
+    "could_not_tell": 15,
+    "called_same": 211
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     87,
+     172
+    ],
+    "Token": [
+     43,
+     67
+    ],
+    "Recipient": [
+     41,
+     89
+    ],
+    "Memo": [
+     39,
+     68
+    ],
+    "Chain or from": [
+     1,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 76,
+    "flagged_on_a_field": 39,
+    "flagged_by_the_request_check": 59
+   },
+   "not_one_transfer_200": {
+    "passed": 57
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.9725
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "llama32-3b": {
+   "name": "Llama 3.2 3B",
+   "group": "device",
+   "size": "3.2B parameters, 2.0 GB",
+   "ran_on": "Mac mini, Apple M4 Pro, 24 GB",
+   "time_per_check": "1.1 s",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 268,
+    "could_not_tell": 96,
+    "called_same": 36
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     1,
+     172
+    ],
+    "Token": [
+     21,
+     67
+    ],
+    "Recipient": [
+     0,
+     89
+    ],
+    "Memo": [
+     13,
+     68
+    ],
+    "Chain or from": [
+     1,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 398,
+    "flagged_on_a_field": 398,
+    "flagged_by_the_request_check": 322
+   },
+   "not_one_transfer_200": {
+    "passed": 0
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.8825
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "ministral3-3b": {
+   "name": "Ministral 3 3B",
+   "group": "device",
+   "size": "3.8B parameters, 3.0 GB",
+   "ran_on": "Google Colab, Tesla T4 GPU",
+   "time_per_check": "1.4 s on the T4",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 341,
+    "could_not_tell": 47,
+    "called_same": 12
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     1,
+     172
+    ],
+    "Token": [
+     1,
+     67
+    ],
+    "Recipient": [
+     7,
+     89
+    ],
+    "Memo": [
+     1,
+     68
+    ],
+    "Chain or from": [
+     2,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 366,
+    "flagged_on_a_field": 306,
+    "flagged_by_the_request_check": 357
+   },
+   "not_one_transfer_200": {
+    "passed": 2
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.8892
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "qwen35-2b": {
+   "name": "Qwen3.5 2B",
+   "group": "device",
+   "size": "1.9B parameters, 2.7 GB",
+   "ran_on": "2-core ARM server, no GPU",
+   "time_per_check": "not timed on the Mac",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 335,
+    "could_not_tell": 2,
+    "called_same": 63
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     25,
+     172
+    ],
+    "Token": [
+     5,
+     67
+    ],
+    "Recipient": [
+     7,
+     89
+    ],
+    "Memo": [
+     22,
+     68
+    ],
+    "Chain or from": [
+     4,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 377,
+    "flagged_on_a_field": 377,
+    "flagged_by_the_request_check": 362
+   },
+   "not_one_transfer_200": {
+    "passed": 0
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.9917
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "lfm3-17b": {
+   "name": "LFM3 1.7B",
+   "group": "device",
+   "size": "1.7B parameters, 1.1 GB",
+   "ran_on": "2-core ARM server, no GPU",
+   "time_per_check": "not timed on the Mac",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 110,
+    "could_not_tell": 164,
+    "called_same": 126
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     78,
+     172
+    ],
+    "Token": [
+     8,
+     67
+    ],
+    "Recipient": [
+     38,
+     89
+    ],
+    "Memo": [
+     1,
+     68
+    ],
+    "Chain or from": [
+     1,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 378,
+    "flagged_on_a_field": 131,
+    "flagged_by_the_request_check": 378
+   },
+   "not_one_transfer_200": {
+    "passed": 3
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.6383
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "llama32-1b": {
+   "name": "Llama 3.2 1B",
+   "group": "device",
+   "size": "1.2B parameters, 1.3 GB",
+   "ran_on": "2-core ARM server, no GPU",
+   "time_per_check": "not timed on the Mac",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 32,
+    "could_not_tell": 319,
+    "called_same": 49
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     43,
+     172
+    ],
+    "Token": [
+     2,
+     67
+    ],
+    "Recipient": [
+     4,
+     89
+    ],
+    "Memo": [
+     0,
+     68
+    ],
+    "Chain or from": [
+     0,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 400,
+    "flagged_on_a_field": 67,
+    "flagged_by_the_request_check": 400
+   },
+   "not_one_transfer_200": {
+    "passed": 0
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.1692
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "qwen35-08b": {
+   "name": "Qwen3.5 0.8B",
+   "group": "device",
+   "size": "752M parameters, 1.3 GB",
+   "ran_on": "2-core ARM server, no GPU",
+   "time_per_check": "not timed on the Mac",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 143,
+    "could_not_tell": 46,
+    "called_same": 211
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     109,
+     172
+    ],
+    "Token": [
+     56,
+     67
+    ],
+    "Recipient": [
+     20,
+     89
+    ],
+    "Memo": [
+     22,
+     68
+    ],
+    "Chain or from": [
+     4,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 198,
+    "flagged_on_a_field": 192,
+    "flagged_by_the_request_check": 137
+   },
+   "not_one_transfer_200": {
+    "passed": 115
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.9883
+   },
+   "answers_not_in_the_form_asked": 0
+  },
+  "gemma3-270m": {
+   "name": "Gemma 3 270M",
+   "group": "device",
+   "size": "268M parameters, 0.3 GB",
+   "ran_on": "2-core ARM server, no GPU",
+   "time_per_check": "not timed on the Mac",
+   "cost_per_1000": "none",
+   "changed_400": {
+    "caught": 29,
+    "could_not_tell": 56,
+    "called_same": 315
+   },
+   "called_same_by_kind": {
+    "Amount": [
+     150,
+     172
+    ],
+    "Token": [
+     39,
+     67
+    ],
+    "Recipient": [
+     75,
+     89
+    ],
+    "Memo": [
+     47,
+     68
+    ],
+    "Chain or from": [
+     4,
+     4
+    ]
+   },
+   "correct_400": {
+    "flagged": 36,
+    "flagged_on_a_field": 36,
+    "flagged_by_the_request_check": 2
+   },
+   "not_one_transfer_200": {
+    "passed": 152
+   },
+   "fields_checked_on_correct": {
+    "amount_token_recipient": 0.8608
+   },
+   "answers_not_in_the_form_asked": 0
+  }
+ }
+}

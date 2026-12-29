@@ -1036,8 +1036,11 @@ fn check_uploader(
     Ok(())
 }
 
-/// Refuses to make an uploader a member: an uploader only uploads.
+/// Refuses to make an uploader a member: an uploader only uploads. The same
+/// goes for the principal the frontend is being asked to let upload, while
+/// that call is on its way.
 fn check_not_uploader(action: &Action) -> Result<(), WalletError> {
+    check_not_authorizing(action)?;
     let id = match action {
         Action::AddMember { id, .. } => id,
         _ => return Ok(()),
@@ -1049,6 +1052,23 @@ fn check_not_uploader(action: &Action) -> Result<(), WalletError> {
         )));
     }
     Ok(())
+}
+
+/// Refuses, for now, to make a member of the principal the frontend is being
+/// asked to let upload. `execute_frontend` checked that it is no member
+/// before it called the frontend, and writes it down as an uploader when the
+/// call returns; a member added in between would be both (decision 0018,
+/// rule 3). Once that call ends the principal is an uploader, or it is not.
+fn check_not_authorizing(action: &Action) -> Result<(), WalletError> {
+    match action {
+        Action::AddMember { id, .. } if AUTHORIZING.get() == Some(*id) => {
+            Err(WalletError::Forbidden(format!(
+                "{id} is being let upload to the frontend, and an uploader is not a member; try \
+                 this again once that ends"
+            )))
+        }
+        _ => Ok(()),
+    }
 }
 
 /// Refuses to make an owner or an approver without a passkey of its own
@@ -1540,6 +1560,8 @@ async fn execute(id: ActionId) -> Result<Pending, WalletError> {
         audit(ic_cdk::api::msg_caller(), AuditEvent::Executed(id), now);
         return Ok(pending.view(id, now));
     }
+    // An uploader on its way in may still be refused: the action stays ready.
+    check_not_authorizing(&pending.action)?;
     if let Err(error) =
         check_not_uploader(&pending.action).and_then(|()| check_approver_passkey(&pending.action))
     {
@@ -1600,6 +1622,9 @@ thread_local! {
     static FRONTEND_BUSY: Cell<bool> = const { Cell::new(false) };
     /// When the timer may next try to put the release's UI on the frontend.
     static FRONTEND_AT: Cell<u64> = const { Cell::new(0) };
+    /// The principal the frontend is being asked to let upload, while that
+    /// call is on its way: it cannot be made a member meanwhile.
+    static AUTHORIZING: Cell<Option<Principal>> = const { Cell::new(None) };
 }
 
 /// How long the timer waits to try the frontend's first install again.
@@ -1676,9 +1701,29 @@ impl Drop for FrontendBusy {
     }
 }
 
+/// The uploader the frontend is being asked to let in; dropping it, also when
+/// a call's cleanup drops the future, lets that principal be proposed as a
+/// member again. `FrontendBusy` keeps it to one at a time.
+struct Authorizing;
+
+impl Authorizing {
+    fn start(uploader: Principal) -> Self {
+        AUTHORIZING.set(Some(uploader));
+        Self
+    }
+}
+
+impl Drop for Authorizing {
+    fn drop(&mut self) {
+        AUTHORIZING.set(None);
+    }
+}
+
 /// Runs a frontend action that has its quorum: authorizes an uploader, or
 /// installs the frontend again with the default UI. A reset forgets every
 /// uploader as soon as the install ran, since the install dropped them.
+/// While the frontend is asked to let an uploader in, that principal cannot
+/// be made a member, so it is still none when it is written down.
 async fn execute_frontend(id: ActionId, pending: StoredPending) -> Result<Pending, WalletError> {
     let caller = ic_cdk::api::msg_caller();
     let frontend = storage::frontend().ok_or_else(no_frontend)?;
@@ -1691,14 +1736,17 @@ async fn execute_frontend(id: ActionId, pending: StoredPending) -> Result<Pendin
         Action::AuthorizeUploader(uploader) => {
             match check_uploader(uploader, &storage::governance()) {
                 Err(error) => Err(reason(&error)),
-                Ok(()) => frontend::authorize(frontend.canister, uploader)
-                    .await
-                    .map(|()| {
-                        if let Some(mut state) = storage::frontend() {
-                            state.uploaders.push(uploader);
-                            storage::set_frontend(Some(state));
-                        }
-                    }),
+                Ok(()) => {
+                    let _authorizing = Authorizing::start(uploader);
+                    frontend::authorize(frontend.canister, uploader)
+                        .await
+                        .map(|()| {
+                            if let Some(mut state) = storage::frontend() {
+                                state.uploaders.push(uploader);
+                                storage::set_frontend(Some(state));
+                            }
+                        })
+                }
             }
         }
         Action::ResetFrontend => restore_default_ui(frontend.canister).await,

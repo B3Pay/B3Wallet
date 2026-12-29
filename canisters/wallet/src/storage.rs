@@ -176,7 +176,9 @@ pub struct StoredTransfer {
     pub action: ActionId,
     /// The fee a Bitcoin or EVM transaction paid, which counts toward the
     /// daily limit: for an EVM transaction the most it may pay until its
-    /// chain settles it. Absent for ledger transfers, whose fee does not.
+    /// chain settles it, and from then on an OP Stack chain its gas and the
+    /// most it may have paid beyond gas. Absent for ledger transfers, whose
+    /// fee does not.
     pub fee: Option<Nat>,
 }
 

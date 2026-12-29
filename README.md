@@ -110,6 +110,7 @@ design, in [docs/design.md](docs/design.md).
 | `docs/design.md` | System design: architecture, flows, data model, security model, open decisions |
 | `docs/plan-v0.md` | The v0 build, one small verified step per pull request |
 | `docs/ui-standard.md` | How `ui/` is laid out, and the rules that keep its pages safe and fast, each with the check that enforces it |
+| `docs/guard-model-comparison.md` | The guard next to models that run on the owner's device and small hosted models, on the same 1,000 checks |
 | `candid/` | The target Candid interfaces of the wallet, release channel, factory and extensions |
 | `canisters/wallet/` | The wallet canister; `pages/` holds its approve page, `frontend/` the UI build it puts on its frontend canister, `assets-canister/` the certified-assets release it installs there ([decision 0018](docs/decisions/0018-passkey-approvals-and-frontend.md)) |
 | `ui/` | The wallet's default UI, served by its frontend canister: React pages prerendered at build, and the app that hydrates them, built on Preact; `ui/approve/ic.ts` is the SDK bundle of the wallet's own approve page |

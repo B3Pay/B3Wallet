@@ -1549,6 +1549,80 @@ fn an_uploader_uploads_and_nothing_else_until_a_reset_removes_it() {
     );
 }
 
+/// Rule 3 while the wallet waits for its frontend: letting an uploader in is
+/// a call to the frontend, and the action that makes the same principal a
+/// member can run while that call is on its way.
+#[test]
+fn a_principal_on_its_way_to_be_an_uploader_is_not_made_a_member_meanwhile() {
+    let s = setup();
+    let operator = s.operator(user(20));
+    let both = user(60);
+
+    // Each has its approval before the other ran, so neither proposal saw
+    // the other's outcome.
+    let upload = s
+        .propose(operator, Action::AuthorizeUploader(both))
+        .unwrap();
+    let join = s
+        .propose(
+            s.owner,
+            Action::AddMember {
+                id: both,
+                role: Role::Viewer,
+                label: "Both".to_string(),
+                passkey: None,
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        s.approve_on_page(upload.id).unwrap().state,
+        ActionState::Ready
+    );
+    assert_eq!(
+        s.approve_on_page(join.id).unwrap().state,
+        ActionState::Ready
+    );
+
+    // Both run in one round, the uploader's first, since its message
+    // expires first: the wallet calls the frontend for it, and takes the
+    // member's before the frontend answered.
+    let execute = |caller: Principal, id: ActionId| {
+        s.pic
+            .submit_call(s.wallet, caller, "execute", encode_one(id).unwrap())
+            .unwrap()
+    };
+    let uploading = execute(operator, upload.id);
+    s.pic.advance_time(std::time::Duration::from_secs(1));
+    let joining = execute(s.owner, join.id);
+    let ran =
+        |message| -> PendingResult { decode_one(&s.pic.await_call(message).unwrap()).unwrap() };
+    let (uploaded, joined) = (ran(uploading), ran(joining));
+
+    // The principal uploads, and was not made a member meanwhile; its
+    // action was left ready.
+    assert_eq!(
+        uploaded.unwrap().state,
+        ActionState::Executed(Outcome::Done)
+    );
+    assert_eq!(s.frontend_state().uploaders, vec![both]);
+    assert!(
+        matches!(&joined, Err(WalletError::Forbidden(reason)) if reason.contains("is being let upload")),
+        "{joined:?}"
+    );
+    let whoami: Option<Member> = query(&s.pic, s.wallet, both, "whoami", ());
+    assert_eq!(whoami, None);
+
+    // Run now, the action ends as any other that would make a member of an
+    // uploader.
+    let failed = s.act(s.owner, "execute", join.id).unwrap();
+    assert!(
+        matches!(&failed.state, ActionState::Failed(reason) if reason.contains("an uploader is not a member")),
+        "{failed:?}"
+    );
+    let whoami: Option<Member> = query(&s.pic, s.wallet, both, "whoami", ());
+    assert_eq!(whoami, None);
+}
+
 /// The release's page at the frontend's root.
 fn release_index() -> &'static [u8] {
     wallet::DEFAULT_UI

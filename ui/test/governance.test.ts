@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { Member, Policy, Role } from "../src/generated/wallet.ts"
-import { changeRefusal, labelRefusal } from "../src/logic/governance.ts"
+import { changeRefusal, labelRefusal, proposesUpgrades } from "../src/logic/governance.ts"
 
 const member = (id: string, role: Role["tag"]): Member => ({
   id: id as never,
@@ -56,4 +56,12 @@ test("a name is 1 to 64 bytes, as the wallet takes it", () => {
   assert.equal(labelRefusal("a".repeat(64)), undefined)
   assert.match(labelRefusal("a".repeat(65)) ?? "", /at most 64 bytes/)
   assert.match(labelRefusal("é".repeat(33)) ?? "", /at most 64 bytes/)
+})
+
+test("an owner and an operator propose an upgrade, and no other role", () => {
+  const roles: Role["tag"][] = ["Owner", "Approver", "Operator", "Proposer", "Viewer"]
+  assert.deepEqual(
+    roles.filter((tag) => proposesUpgrades({ tag })),
+    ["Owner", "Operator"],
+  )
 })

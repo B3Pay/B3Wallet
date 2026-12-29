@@ -1125,9 +1125,12 @@ async fn watch_evm(from: AccountId, chain: u64, ids: &[ActionId]) {
 /// `chain`, whose nonce the chain finalized, by its receipt: it ran, or it
 /// reverted and paid its fees. A transfer still open ends `Executed` or
 /// `Failed`; one recorded `Executed` when a provider took it stays so only
-/// if it ran. The recorded transfer then holds what it sent and paid. Only
-/// this transaction has its nonce, so providers with no receipt of it have
-/// not caught up: the wallet looks again later.
+/// if it ran. The recorded transfer then holds what it sent and paid: the
+/// gas at the receipt's price, and on an OP Stack chain the most it may have
+/// paid beyond gas, since the receipt the wallet reads names neither the L1
+/// fee nor the operator's, and the daily limit must not count less than the
+/// chain took. Only this transaction has its nonce, so providers with no
+/// receipt of it have not caught up: the wallet looks again later.
 async fn settle_evm(id: ActionId, from: AccountId, chain: u64, tx: &EvmTx) {
     let Some(signed) = &tx.signed else {
         return;
@@ -1144,7 +1147,7 @@ async fn settle_evm(id: ActionId, from: AccountId, chain: u64, tx: &EvmTx) {
         return;
     };
     let asset = Chain::Evm(chain);
-    let paid = receipt.gas_used.clone() * receipt.effective_gas_price.clone();
+    let paid = settled_fee(&receipt, tx);
     let ran = receipt.status == Some(Nat::from(1u8));
     let recorded = if ran {
         if pending.settled::<EvmTx>(from, asset.clone(), hash.clone(), now) {
@@ -1154,8 +1157,10 @@ async fn settle_evm(id: ActionId, from: AccountId, chain: u64, tx: &EvmTx) {
             true
         }
     } else {
+        let at_most = if tx.beyond_gas == 0u8 { "" } else { "at most " };
         let reason = format!(
-            "transaction {hash} reverted on chain {chain}: it sent nothing and paid {} wei in fees",
+            "transaction {hash} reverted on chain {chain}: it sent nothing and paid {at_most}{} \
+             wei in fees",
             paid.0
         );
         let recorded = pending.settled_failed::<EvmTx>(reason);
@@ -1182,6 +1187,17 @@ async fn settle_evm(id: ActionId, from: AccountId, chain: u64, tx: &EvmTx) {
         });
     }
     storage::set_action(id, pending);
+}
+
+/// What the daily limit counts as the fees of the settled transaction `tx`:
+/// the gas its receipt says it used, at the price it paid, and what `tx` may
+/// pay beyond gas, which is nothing except on an OP Stack chain. There the
+/// chain took its L1 data fee and its operator's fee as well, and the
+/// receipt the wallet reads names neither, so their budget counts in their
+/// place: never less than was paid while the budget held, and at most the
+/// budget more.
+fn settled_fee(receipt: &evm_rpc::TransactionReceipt, tx: &EvmTx) -> Nat {
+    receipt.gas_used.clone() * receipt.effective_gas_price.clone() + tx.beyond_gas.clone()
 }
 
 /// The balance of Bitcoin account `from` once the network confirms the
