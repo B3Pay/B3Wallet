@@ -1,2 +1,7 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# The UI build the wallet embeds: minified, and checked against ui/ by CI.
+canisters/wallet/pages/app.js linguist-generated=true -diff
+
+# What the public copy of this repository leaves out: `git archive` skips these.
+# The guard's case files are cut from its data sets, which stay private with the
+# model's weights; crates/guard/tests/parity.rs skips a test without its file.
+/crates/guard/tests/data/*.jsonl export-ignore

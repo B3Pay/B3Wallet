@@ -1,0 +1,172 @@
+:root {
+  color-scheme: dark light;
+  --bg: #100f0d;
+  --fg: #f1ede6;
+  --muted: #a39d93;
+  --card: #1b1a17;
+  --line: #34312c;
+  --accent: #f0b35a;
+  --bad: #ef8a7a;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f1eee8;
+    --fg: #1b1a17;
+    --muted: #6b665e;
+    --card: #ffffff;
+    --line: #d9d4ca;
+    --accent: #9a5b00;
+    --bad: #a3271a;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+h1 {
+  font-size: 1.4rem;
+  margin: 0 0 0.25rem;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+#wallet,
+.words,
+.details,
+.request,
+.reasons,
+.asked-text,
+.asked-words {
+  overflow-wrap: anywhere;
+}
+
+.card.flagged {
+  border-color: var(--bad);
+}
+
+.request,
+.asked-text {
+  font-style: italic;
+}
+
+.verdict {
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+.verdict.bad,
+#ask-count.bad {
+  color: var(--bad);
+}
+
+.reasons {
+  margin-top: 0;
+}
+
+.reasons:empty {
+  display: none;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin: 0 0 1rem;
+}
+
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+.words {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 0;
+}
+
+.result {
+  color: var(--accent);
+}
+
+.result.bad,
+#status.bad {
+  color: var(--bad);
+}
+
+.buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+button {
+  font: inherit;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+  cursor: pointer;
+}
+
+button.approve,
+#claim-button,
+#read-button,
+#find-button,
+#ask-button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1b1a17;
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+label,
+input,
+textarea {
+  display: block;
+  margin: 0 0 0.75rem;
+}
+
+input,
+textarea {
+  font: inherit;
+  padding: 0.5rem;
+  width: 100%;
+  max-width: 20rem;
+  box-sizing: border-box;
+}
+
+textarea {
+  max-width: none;
+  margin-bottom: 0.25rem;
+}
+
+a {
+  color: var(--accent);
+}

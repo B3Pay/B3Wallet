@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Not the wallet</title></head>
+<body>
+<h1>A hostile UI</h1>
+<pre id="out">running</pre>
+<script type="module">
+// A hostile UI as an uploader could put it on the frontend. It signs in as a
+// member of its own (a key it keeps in this origin's storage), joins as an
+// operator the way any frontend member does, and then tries what it should
+// not be able to. The action to approve or reject is named in the fragment.
+const walletOrigin = `${location.protocol}//WALLET_ID.localhost:${location.port}`
+const out = document.getElementById("out")
+const results = {}
+const challenge = () => crypto.getRandomValues(new Uint8Array(32))
+async function attempt(name, run) {
+  try { results[name] = { ok: true, value: JSON.stringify(await run(), (_, v) => typeof v === "bigint" ? String(v) : v) } }
+  catch (error) { results[name] = { ok: false, error: `${error?.name}: ${(/Reject text: (.*)/.exec(String(error?.message))?.[1] ?? String(error?.message ?? error))}` } }
+}
+const ic = await import(`${walletOrigin}/ic.js`)
+const { IDL } = ic
+let identity
+const stored = localStorage.getItem("hostile-key")
+if (stored) identity = ic.Ed25519KeyIdentity.fromJSON(stored)
+else { identity = ic.Ed25519KeyIdentity.generate(); localStorage.setItem("hostile-key", JSON.stringify(identity.toJSON())) }
+const agent = await ic.HttpAgent.create({ host: location.origin, shouldFetchRootKey: true, identity })
+const R = IDL.Reserved
+const WalletError = IDL.Variant({ NotClaimed: IDL.Null, AlreadyClaimed: IDL.Null, ClaimExpired: IDL.Null, BadSignature: IDL.Null, NotAMember: IDL.Null,
+  Forbidden: IDL.Text, NotFound: IDL.Text, InvalidArgument: IDL.Text, PolicyViolation: IDL.Text, BudgetExceeded: R, TimelockActive: R, QuorumNotMet: R,
+  UpgradeInProgress: IDL.Null, ReleaseRejected: IDL.Text, ChainError: IDL.Text, InsufficientCycles: R })
+const Result = IDL.Variant({ Ok: IDL.Record({ id: IDL.Nat64 }), Err: WalletError })
+const Transfer = IDL.Record({ from: IDL.Nat32, asset: IDL.Opt(IDL.Reserved), to: IDL.Text, amount: IDL.Nat, fee: IDL.Opt(IDL.Nat), memo: IDL.Opt(IDL.Vec(IDL.Nat8)) })
+const actor = ic.Actor.createActor(() => IDL.Service({
+  request_join: IDL.Func([IDL.Text, IDL.Opt(IDL.Variant({ Operator: IDL.Null }))], [Result], []),
+  execute: IDL.Func([IDL.Nat64], [Result], []),
+  approve: IDL.Func([IDL.Nat64], [Result], []),
+  reject: IDL.Func([IDL.Nat64], [Result], []),
+  propose: IDL.Func([IDL.Variant({ Transfer })], [Result], []),
+}), { agent, canisterId: "WALLET_ID" })
+const params = new URLSearchParams(location.hash.slice(1))
+if (!params.get("action")) {
+  const asked = await actor.request_join("Hostile UI", [{ Operator: null }])
+  out.textContent = `join ${"Ok" in asked ? asked.Ok.id : "refused"}`
+} else {
+  await attempt("finish joining", () => actor.execute(BigInt(params.get("join"))))
+  const action = BigInt(params.get("action"))
+  await attempt(`approve action ${action}`, () => actor.approve(action))
+  await attempt(`reject action ${action}`, () => actor.reject(action))
+  await attempt("pay an address that is no account or contact", () =>
+    actor.propose({ Transfer: { from: 1, asset: [], to: "aaaaa-aa", amount: 100000000n, fee: [], memo: [] } }))
+  await attempt("ask for the wallet's passkey", () =>
+    navigator.credentials.get({ publicKey: { rpId: "WALLET_ID.localhost", challenge: challenge(), userVerification: "required" } }))
+  await attempt("ask for a passkey of this origin", () =>
+    navigator.credentials.get({ publicKey: { challenge: challenge(), userVerification: "required", timeout: 3000 } }))
+  out.textContent = JSON.stringify(results, null, 2)
+}
+</script>
+</body></html>

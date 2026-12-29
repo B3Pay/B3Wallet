@@ -1,0 +1,81 @@
+// Types shared by the wallet firmware, its release channel, its factory and
+// its extensions. Draft 0, 2026-10-20.
+
+type BitcoinNetwork = variant { Mainnet; Testnet; Regtest };
+
+// An asset, named by where it lives.
+type Chain = variant {
+  Icp;
+  // ICRC-1 ledger canister id.
+  Icrc : principal;
+  Bitcoin : BitcoinNetwork;
+  // The native token of the EVM chain with this EIP-155 chain id.
+  Evm : nat64;
+};
+
+// What an account is, which says what it holds.
+type AccountKind = variant {
+  // An ICRC-1 subaccount of the wallet's principal: ICP and every tracked
+  // ICRC-1 token.
+  InternetComputer;
+  // The P2WPKH address of a threshold ECDSA key: bitcoin of its network.
+  Bitcoin : BitcoinNetwork;
+  // The address of a threshold ECDSA key: the native token of every tracked
+  // EVM chain.
+  Evm;
+};
+
+// What an owner can grant an extension. Nothing here lets an extension touch
+// the main accounts' keys: it can read, propose (owners still approve), or
+// spend from its own sub-wallet within a budget.
+type Permission = variant {
+  ReadAccounts;
+  ProposeTransfer;
+  SpendSubWallet : Chain;
+};
+
+// Base units; the window is a rolling 24 hours.
+type Budget = record {
+  chain : Chain;
+  per_day : nat;
+  total : opt nat;
+};
+
+// Served by every extension canister; read by the wallet before install.
+type ExtensionManifest = record {
+  name : text;
+  description : text;
+  // The only origin the wallet's signer window answers for this extension,
+  // for example https://<extension id>.icp0.io.
+  origin : text;
+  requested : vec Permission;
+};
+
+// An Ed25519 signature by one release signer over
+// SHA-256(Candid encoding of the manifest with `signatures = vec {}`), as
+// the Rust candid crate's encode_one writes it. Encoders differ in how they
+// lay out the type table, so signers sign with tools/release-tool, and a
+// test in crates/release pins those bytes.
+type ReleaseSignature = record {
+  signer : blob;
+  signature : blob;
+};
+
+type ReleaseManifest = record {
+  // 1 to 64 ASCII letters, digits and . + - _
+  version : text;
+  wasm_sha256 : blob;
+  // At most 100 MiB.
+  wasm_size : nat64;
+  // One SHA-256 per chunk, in install order. The Wasm is cut every 1 MiB,
+  // so every chunk but the last is 1 MiB.
+  chunk_hashes : vec blob;
+  // At most 64 module hashes this release was tested to upgrade from. A
+  // wallet whose own module hash is missing here refuses the release.
+  tested_from : vec blob;
+  // An https URL of at most 512 printable ASCII characters.
+  notes_url : text;
+  published_at_ns : nat64;
+  // At most 16.
+  signatures : vec ReleaseSignature;
+};

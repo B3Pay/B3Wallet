@@ -1,0 +1,26 @@
+[package]
+name = "integration"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+bitcoin.workspace = true
+candid.workspace = true
+candid_parser.workspace = true
+ed25519-dalek.workspace = true
+ic-cdk-bitcoin-canister.workspace = true
+ic-http-certification.workspace = true
+ic-response-verification.workspace = true
+icrc-ledger-types.workspace = true
+pocket-ic.workspace = true
+recovery = { path = "../../crates/recovery" }
+release = { path = "../../crates/release" }
+release-tool = { path = "../../tools/release-tool" }
+release_channel = { path = "../../canisters/release_channel" }
+serde.workspace = true
+serde_bytes.workspace = true
+sha2.workspace = true
+wallet = { path = "../../canisters/wallet" }

@@ -1,0 +1,1 @@
+import{i as e}from"./chunk-5DTXTQYN.js";var t=Date.now();function r(n){t=Date.now();let o=setInterval(()=>{t=Date.now(),n()},1e4);return()=>clearInterval(o)}function s(){let n=e(r,()=>t,()=>t);return BigInt(n)*1000000n}export{s as a};
