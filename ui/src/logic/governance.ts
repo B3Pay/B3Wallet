@@ -12,6 +12,15 @@ export function approves(role: Role): boolean {
 }
 
 /**
+ * Whether a role may propose the wallet's upgrade, as the wallet decides
+ * (`check_may_propose` in the canister): an owner, and an operator, the
+ * frontend's member (decision 0018). An owner approves it either way.
+ */
+export function proposesUpgrades(role: Role): boolean {
+  return role.tag === "Owner" || role.tag === "Operator"
+}
+
+/**
  * Why the wallet would refuse `change` to `members` under `policy`, as its
  * governance check does (`check_governance` in the canister): it must keep an
  * owner, and as many owners and approvers as the policy's largest quorum. The

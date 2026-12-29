@@ -491,6 +491,15 @@ the policy, hand over control, install an extension, or track a token.
    A frontend with an uploader keeps its files until an owner approves the
    default UI back. The cost is one install and fill of the frontend for
    each such upgrade, also when the UI did not change.
+14. **A principal could end as an uploader and a member (rule 3).** The
+   wallet checked that an uploader is no member, called the frontend, and
+   wrote the uploader down when the call returned. An approved `AddMember`
+   of the same principal that ran while the call was on its way saw no
+   uploader yet, so both went through. A review of the public copy found it
+   on 2026-12-25. *Built:* while the frontend is asked to let a principal
+   upload, that principal is not made a member, by an action, a join request
+   or a claim; an action that would stays ready, to be run again once the
+   call ends.
 
 ### Onto a wallet from before, 2026-11-13
 
@@ -609,6 +618,7 @@ passes with it whole (`tests/integration/tests/passkey_frontend.rs`):
 | `approve_shown` takes any words | `an_approval_of_other_words_is_refused` |
 | a reset only syncs again | `an_uploader_uploads_and_nothing_else_until_a_reset_removes_it` |
 | an uploader may join the wallet | `an_uploader_uploads_and_nothing_else_until_a_reset_removes_it` |
+| a principal is made a member while the frontend is asked to let it upload | `a_principal_on_its_way_to_be_an_uploader_is_not_made_a_member_meanwhile` |
 | anyone may run a join request | `a_join_request_asks_for_no_role_that_approves_and_runs_only_for_its_own_device` |
 | a join request may ask to be an owner | `a_join_request_asks_for_no_role_that_approves_and_runs_only_for_its_own_device` |
 | a claim keeps any passkey | `a_claim_keeps_only_the_callers_own_passkey` |

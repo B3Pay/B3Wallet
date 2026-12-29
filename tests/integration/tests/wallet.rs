@@ -4524,6 +4524,86 @@ fn a_transfer_on_an_op_stack_chain_budgets_what_it_pays_beyond_gas() {
     );
 }
 
+/// A settled transfer on an OP Stack chain keeps counting what the chain
+/// took beyond gas toward the daily limit: the receipt names only the gas,
+/// so the wallet counts the most the transfer could pay beyond it.
+#[test]
+fn the_daily_limit_counts_what_an_op_stack_chain_takes_beyond_gas() {
+    let evm = wallet_with_evm();
+    let (pic, wallet, owner) = (&evm.pic, evm.wallet, evm.owner);
+    track(pic, wallet, owner, "track_asset", Chain::Evm(BASE)).unwrap();
+    let (base_fee, tip) = (10_000_000, 1_000_000);
+    evm.mock::<()>(
+        "mock_set_fees",
+        encode_args((BASE, candid::Nat::from(base_fee), candid::Nat::from(tip))).unwrap(),
+    );
+    let (l1_fee, operator_fee) = (30_000 * GWEI, 1_000 * GWEI);
+    evm.mock::<()>(
+        "mock_set_beyond_gas",
+        encode_args((
+            BASE,
+            candid::Nat::from(l1_fee),
+            candid::Nat::from(operator_fee),
+        ))
+        .unwrap(),
+    );
+    let limit = ETH / 10;
+    let mut policy = policy(pic, wallet, owner);
+    let rule = policy
+        .rules
+        .iter_mut()
+        .find(|rule| rule.kind == ActionKind::Transfer)
+        .unwrap();
+    rule.timelock_ns = DAY_NS;
+    rule.daily_limits = vec![DailyLimit {
+        chain: Chain::Evm(BASE),
+        amount: limit.into(),
+    }];
+    let set_policy = propose(pic, wallet, owner, Action::SetPolicy(policy)).unwrap();
+    pic.advance_time(Duration::from_nanos(7 * DAY_NS));
+    act(pic, wallet, owner, "execute", set_policy.id).unwrap();
+    let at_once = |pending: &Pending| pending.executable_after_ns == pending.proposed_at_ns;
+
+    evm.fund(BASE, ETH);
+    let amount = ETH / 100;
+    let first = evm.propose(evm_transfer(evm.account.id, BASE, RECIPIENT, amount, None));
+    assert!(at_once(&first));
+    evm.send(first.id, BASE);
+    evm.mine(BASE);
+    evm.finalize(BASE);
+    evm.settle();
+    assert_eq!(evm.calls("eth_getTransactionReceipt"), 1);
+    // What the chain took: the amount, the gas at the block's price, and
+    // the L1 and operator fees, which the receipt does not name.
+    let gas = 21_000 * (base_fee + tip);
+    let beyond = l1_fee + operator_fee;
+    assert_eq!(evm.balance(BASE), ETH - amount - gas - beyond);
+
+    // One wei more than the limit has left after that waits a day.
+    let left = limit - amount - gas - beyond;
+    let over = evm.propose(evm_transfer(
+        evm.account.id,
+        BASE,
+        RECIPIENT,
+        left + 1,
+        None,
+    ));
+    assert_eq!(over.executable_after_ns, over.proposed_at_ns + DAY_NS);
+    // The wallet counted the transfer's whole budget beyond gas, twice what
+    // the fee oracle named, so this much is released at once and no more.
+    let within = left - beyond;
+    let more = evm.propose(evm_transfer(
+        evm.account.id,
+        BASE,
+        RECIPIENT,
+        within + 1,
+        None,
+    ));
+    assert_eq!(more.executable_after_ns, more.proposed_at_ns + DAY_NS);
+    let fits = evm.propose(evm_transfer(evm.account.id, BASE, RECIPIENT, within, None));
+    assert!(at_once(&fits));
+}
+
 // ---- The guard (decision 0012) -------------------------------------------------
 
 fn guard_upload(
